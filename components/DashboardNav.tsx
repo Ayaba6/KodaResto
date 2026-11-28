@@ -2,9 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { BookOpen, Bike, ExternalLink, LayoutDashboard, LogOut, Receipt, Settings, ShieldCheck, UtensilsCrossed } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from './ui';
+import InstallButton from './InstallButton';
+import { rememberAppHome } from './PwaRegister';
 
 const LINKS = [
   { href: '/dashboard', label: 'Vue d’ensemble', icon: LayoutDashboard },
@@ -18,6 +21,7 @@ const LINKS = [
 export default function DashboardNav({ name, slug, isAdmin, isOpen }: { name: string; slug: string; isAdmin: boolean; isOpen: boolean }) {
   const path = usePathname();
   const router = useRouter();
+  useEffect(() => { rememberAppHome('/dashboard'); }, []);
 
   async function logout() {
     await createClient().auth.signOut();
@@ -50,6 +54,7 @@ export default function DashboardNav({ name, slug, isAdmin, isOpen }: { name: st
       </nav>
       <div className="hidden space-y-1 border-t border-white/10 p-3 md:block">
         <a href={`/r/${slug}`} target="_blank" className={item(false)}><ExternalLink className="h-4 w-4" />Ma page publique</a>
+        <InstallButton className={`${item(false)} w-full`} label="Installer l’application" />
         {isAdmin && <a href="/admin" className={item(false)}><ShieldCheck className="h-4 w-4" />Administration</a>}
         <button onClick={logout} className={`${item(false)} w-full`}><LogOut className="h-4 w-4" />Déconnexion</button>
       </div>

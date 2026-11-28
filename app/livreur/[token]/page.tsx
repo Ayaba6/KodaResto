@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Banknote, Bike, CheckCircle2, Loader2, MapPin, Navigation, PackageCheck, Phone, StickyNote } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from '@/components/ui';
+import InstallButton from '@/components/InstallButton';
+import { rememberAppHome } from '@/components/PwaRegister';
 import { errMsg, fcfa, mapsLink } from '@/lib/utils';
 import type { OrderStatus } from '@/lib/types';
 
@@ -27,6 +29,7 @@ export default function EspaceLivreur({ params }: { params: { token: string } })
   }, [params.token]);
 
   useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { rememberAppHome(`/livreur/${params.token}`); }, [params.token]);
 
   async function update(o: DOrder, status: 'en_livraison' | 'livree') {
     if (status === 'livree' && !confirm(`Confirmer la livraison et l’encaissement de ${fcfa(o.total)} ?`)) return;
@@ -48,7 +51,7 @@ export default function EspaceLivreur({ params }: { params: { token: string } })
     <div className="min-h-screen bg-canvas">
       <header className="bg-ink-900 px-4 pb-6 pt-4 text-white">
         <div className="mx-auto max-w-lg">
-          <Logo dark />
+          <div className="flex items-center justify-between gap-3"><Logo dark /><InstallButton className="btn btn-sm bg-white/10 text-white hover:bg-white/20" label="Installer" /></div>
           <p className="mt-5 text-sm text-ink-300">{data.restaurant.name}</p>
           <h1 className="text-2xl font-semibold text-white">Bonjour {data.driver.full_name}</h1>
           <div className="mt-4 grid grid-cols-2 gap-2">

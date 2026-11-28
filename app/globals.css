@@ -48,3 +48,6 @@
 
 @keyframes arrive { from { background-color: theme('colors.bissap.50'); } to { background-color: white; } }
 .arrive { animation: arrive 2.4s ease-out; }
+
+@keyframes install-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.install-in { animation: install-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }

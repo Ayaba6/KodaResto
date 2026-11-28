@@ -1,12 +1,11 @@
 import Link from 'next/link';
-import { ChefHat, type LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import LogoMark from './LogoMark';
 
 export function Logo({ dark = false, href = '/' }: { dark?: boolean; href?: string }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-bissap-600 text-white">
-        <ChefHat className="h-[18px] w-[18px]" strokeWidth={2.2} />
-      </span>
+    <Link href={href} className="inline-flex items-center gap-2.5" aria-label="KodaResto, accueil">
+      <LogoMark className={`h-8 w-8 shrink-0 rounded-[7px] ${dark ? 'ring-1 ring-white/20' : ''}`} />
       <span className={`text-[17px] font-semibold tracking-tight ${dark ? 'text-white' : 'text-ink-900'}`}>
         Koda<span className={dark ? 'text-ink-300' : 'text-ink-400'}>Resto</span>
       </span>

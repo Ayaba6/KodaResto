@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from './ui';
+import InstallButton from './InstallButton';
 
 export default function SiteFooter() {
   return (
@@ -13,6 +14,7 @@ export default function SiteFooter() {
           <Link href="/#restaurants" className="hover:text-ink-900">Trouver un restaurant</Link>
           <Link href="/inscription" className="hover:text-ink-900">Ajouter mon restaurant</Link>
           <Link href="/connexion" className="hover:text-ink-900">Espace restaurant</Link>
+          <InstallButton className="inline-flex items-center gap-1.5 hover:text-ink-900" />
         </nav>
       </div>
     </footer>
