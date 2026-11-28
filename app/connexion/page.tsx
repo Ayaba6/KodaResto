@@ -1,0 +1,75 @@
+'use client';
+
+import { Suspense, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { AlertCircle, Loader2, Lock, Mail } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import { Logo } from '@/components/ui';
+
+function ConnexionForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    const { error } = await createClient().auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) { setError('Email ou mot de passe incorrect.'); return; }
+    router.push(params.get('next') || '/dashboard');
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={submit} className="w-full max-w-sm space-y-5">
+      <div>
+        <h1 className="text-2xl font-semibold">Connexion</h1>
+        <p className="mt-1 text-sm text-ink-500">Accédez à l’espace de votre restaurant.</p>
+      </div>
+      <div>
+        <label className="label" htmlFor="email">Email</label>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <input id="email" type="email" required autoComplete="email" className="input h-11 pl-9" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+      </div>
+      <div>
+        <label className="label" htmlFor="password">Mot de passe</label>
+        <div className="relative">
+          <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <input id="password" type="password" required autoComplete="current-password" className="input h-11 pl-9" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+      </div>
+      {error && <p className="flex items-center gap-2 text-sm text-red-700"><AlertCircle className="h-4 w-4" />{error}</p>}
+      <button disabled={loading} className="btn-primary btn-lg w-full">{loading ? <><Loader2 className="h-4 w-4 animate-spin" />Connexion</> : 'Se connecter'}</button>
+      <p className="text-sm text-ink-500">Pas encore d’accès ? <Link href="/inscription" className="font-medium text-bissap-700 hover:underline">Contactez Kodalink</Link></p>
+    </form>
+  );
+}
+
+export default function Connexion() {
+  return (
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="hidden flex-col justify-between bg-ink-900 p-10 text-white lg:flex">
+        <Logo dark />
+        <div>
+          <p className="font-condensed text-5xl font-bold leading-[0.95]">Le service commence ici.</p>
+          <p className="mt-4 max-w-md text-ink-300">Menu du jour, commandes en direct, livreurs : tout votre restaurant sur un écran.</p>
+        </div>
+        <p className="text-sm text-ink-400">Propulsé par Kodalink</p>
+      </div>
+      <div className="flex flex-col">
+        <div className="p-6 lg:hidden"><Logo /></div>
+        <div className="flex flex-1 items-center justify-center px-6 pb-16 lg:pb-0">
+          <Suspense><ConnexionForm /></Suspense>
+        </div>
+      </div>
+    </div>
+  );
+}
