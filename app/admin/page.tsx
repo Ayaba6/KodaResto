@@ -43,7 +43,7 @@ export default async function Admin({ searchParams }: { searchParams: { q?: stri
       <PageHeader title="Restaurants" description="Créez les espaces des restaurants partenaires et suivez leur activité."
         actions={<Link href="/admin/nouveau" className="btn-primary"><Plus className="h-4 w-4" />Créer un restaurant</Link>} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard icon={Store} label="Restaurants" value={String(all.length)} hint={`${activeCount} actif${activeCount > 1 ? 's' : ''}`} />
         <StatCard icon={Receipt} label="Commandes sur 30 jours" value={String(totals.n)} />
         <StatCard icon={Wallet} label="Volume sur 30 jours" value={fcfa(totals.ca)} />

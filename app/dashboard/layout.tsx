@@ -53,8 +53,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <RestaurantProvider restaurant={restaurant} role={(member as { role: string }).role}>
       <div className="min-h-screen md:flex">
-        <DashboardNav name={restaurant.name} slug={restaurant.slug} isAdmin={isAdmin} isOpen={restaurant.is_open} />
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 md:px-10 md:py-8">
+        <DashboardNav restaurantId={restaurant.id} name={restaurant.name} slug={restaurant.slug} isAdmin={isAdmin} isOpen={restaurant.is_open} />
+        <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 md:px-10 md:py-8">
           <div className="mx-auto max-w-6xl">
             {restaurant.status === 'pending' && (
               <div className="mb-6"><Notice tone="warn" icon={Clock}>Votre restaurant est <b>en attente d’activation</b>. Préparez votre carte et votre menu du jour : il apparaîtra dans l’annuaire dès son activation.</Notice></div>

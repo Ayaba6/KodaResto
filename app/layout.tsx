@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: 'Consultez les menus du jour des restaurants, commandez en livraison ou à emporter et payez à la réception.',
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0F2E22' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0F2E22' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

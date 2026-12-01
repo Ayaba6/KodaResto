@@ -17,19 +17,22 @@ export default function VueEnsemble() {
   const [itemsCount, setItemsCount] = useState(0);
   const [withPhoto, setWithPhoto] = useState(0);
   const [driversCount, setDriversCount] = useState(0);
+  const [loaded, setLoaded] = useState(0); // nombre de requêtes terminées (évite un clignotement de la mise en route)
+  const ready = loaded >= 3;
 
   useEffect(() => {
     const supabase = createClient();
     supabase.from('orders').select('*').eq('restaurant_id', restaurant.id).gte('created_at', `${today()}T00:00:00Z`).order('created_at', { ascending: false })
       .then(({ data }) => setOrders((data ?? []) as Order[]));
     supabase.from('daily_menus').select('id').eq('restaurant_id', restaurant.id).eq('menu_date', today()).eq('is_published', true).maybeSingle()
-      .then(({ data }) => setHasMdj(!!data));
+      .then(({ data }) => { setHasMdj(!!data); setLoaded((n) => n + 1); });
     supabase.from('menu_items').select('id, image_url').eq('restaurant_id', restaurant.id).then(({ data }) => {
       const list = (data ?? []) as { id: string; image_url: string | null }[];
       setItemsCount(list.length);
       setWithPhoto(list.filter((i) => !!i.image_url).length);
+      setLoaded((n) => n + 1);
     });
-    supabase.from('drivers').select('id', { count: 'exact', head: true }).eq('restaurant_id', restaurant.id).then(({ count }) => setDriversCount(count ?? 0));
+    supabase.from('drivers').select('id', { count: 'exact', head: true }).eq('restaurant_id', restaurant.id).then(({ count }) => { setDriversCount(count ?? 0); setLoaded((n) => n + 1); });
   }, [restaurant.id]);
 
   const valid = orders.filter((o) => o.status !== 'annulee');
@@ -53,7 +56,7 @@ export default function VueEnsemble() {
       <PageHeader title="Vue d’ensemble" description={<span className="capitalize">{dateLabel}</span>}
         actions={<Link href="/dashboard/commandes" className="btn-primary"><Receipt className="h-4 w-4" />Voir les commandes</Link>} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard icon={Receipt} label="Commandes du jour" value={String(valid.length)} />
         <StatCard icon={Hourglass} label="En cours" value={String(inProgress.length)} />
         <StatCard icon={TrendingUp} label="Encaissé (livrées)" value={fcfa(delivered.reduce((s, o) => s + o.total, 0))} />
@@ -61,10 +64,10 @@ export default function VueEnsemble() {
       </div>
 
       <div className="mt-6">
-        <PhotoProgress withPhoto={withPhoto} total={itemsCount} hasCover={!!restaurant.cover_url} />
+        {ready && <PhotoProgress withPhoto={withPhoto} total={itemsCount} hasCover={!!restaurant.cover_url} />}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className={`mt-6 grid gap-6 ${ready && todo > 0 ? 'lg:grid-cols-[1fr_360px]' : ''}`}>
         <section className="card">
           <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4">
             <h2 className="section-title">Dernières commandes</h2>
@@ -90,25 +93,28 @@ export default function VueEnsemble() {
           )}
         </section>
 
-        <section className="card h-fit">
-          <div className="border-b border-ink-100 px-5 py-4">
-            <h2 className="section-title">Mise en route</h2>
-            <p className="mt-0.5 text-sm text-ink-500">{todo === 0 ? 'Tout est prêt.' : `${todo} étape${todo > 1 ? 's' : ''} restante${todo > 1 ? 's' : ''}`}</p>
-          </div>
-          <ul className="divide-y divide-ink-100">
-            {steps.map((s) => (
-              <li key={s.href}>
-                <Link href={s.href} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-ink-50">
-                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${s.done ? 'bg-ok-600 text-white' : 'border border-ink-200 text-ink-400'}`}>
-                    {s.done ? <Check className="h-3.5 w-3.5" /> : <s.icon className="h-3.5 w-3.5" />}
-                  </span>
-                  <span className={`flex-1 ${s.done ? 'text-ink-400' : ''}`}>{s.text}</span>
-                  <ChevronRight className="h-4 w-4 text-ink-300" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {/* Disparaît dès que toutes les étapes sont faites */}
+        {ready && todo > 0 && (
+          <section className="card h-fit">
+            <div className="border-b border-ink-100 px-5 py-4">
+              <h2 className="section-title">Mise en route</h2>
+              <p className="mt-0.5 text-sm text-ink-500">{todo === 0 ? 'Tout est prêt.' : `${todo} étape${todo > 1 ? 's' : ''} restante${todo > 1 ? 's' : ''}`}</p>
+            </div>
+            <ul className="divide-y divide-ink-100">
+              {steps.map((s) => (
+                <li key={s.href}>
+                  <Link href={s.href} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-ink-50">
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${s.done ? 'bg-ok-600 text-white' : 'border border-ink-200 text-ink-400'}`}>
+                      {s.done ? <Check className="h-3.5 w-3.5" /> : <s.icon className="h-3.5 w-3.5" />}
+                    </span>
+                    <span className={`flex-1 ${s.done ? 'text-ink-400' : ''}`}>{s.text}</span>
+                    <ChevronRight className="h-4 w-4 text-ink-300" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </>
   );

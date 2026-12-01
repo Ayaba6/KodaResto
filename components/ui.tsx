@@ -27,12 +27,12 @@ export function PageHeader({ title, description, actions }: { title: string; des
 
 export function StatCard({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string }) {
   return (
-    <div className="card-pad">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-ink-500">{label}</p>
-        <Icon className="h-4 w-4 text-ink-300" />
+    <div className="card p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[13px] leading-snug text-ink-500 sm:text-sm">{label}</p>
+        <Icon className="h-4 w-4 shrink-0 text-ink-300" />
       </div>
-      <p className="num mt-2 text-2xl font-semibold tracking-tight">{value}</p>
+      <p className="num mt-2 break-words text-xl font-semibold tracking-tight sm:text-2xl">{value}</p>
       {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
     </div>
   );
