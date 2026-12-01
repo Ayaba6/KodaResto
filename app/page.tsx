@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Bike, ClipboardList, Search, SearchX, Store, UtensilsCrossed, Wallet } from 'lucide-react';
+import { Bike, ClipboardList, Search, SearchX, ShoppingBag, UtensilsCrossed, Wallet } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import RestaurantCard from '@/components/RestaurantCard';
@@ -104,6 +104,9 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
                 <button className="btn-primary h-11">Rechercher</button>
               </div>
             </form>
+            <Link href="/commander" className="btn mt-4 h-12 rounded-xl bg-mangue-400 px-6 text-base font-semibold text-ink-900 hover:bg-mangue-300">
+              <ShoppingBag className="h-5 w-5" />Commander en 4 étapes
+            </Link>
           </div>
 
           <div className="mt-14 text-center sm:mt-16">
@@ -186,12 +189,13 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
 
       <section className="border-t border-ink-100 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <h2 className="text-2xl font-semibold">Commander en trois étapes</h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3">
+          <h2 className="text-2xl font-semibold">Commander en quatre étapes</h2>
+          <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { icon: ClipboardList, t: 'Choisissez vos plats', d: 'Parcourez le menu du jour et la carte, ajoutez au panier.' },
+              { icon: Search, t: 'Choisissez le restaurant', d: 'Cherchez par nom, cuisine ou ville. Le badge jaune signale un menu du jour.' },
+              { icon: ClipboardList, t: 'Choisissez vos plats', d: 'Le menu du jour d’abord, puis la carte. Ajoutez avec le bouton +.' },
               { icon: Bike, t: 'Livraison ou à emporter', d: 'Indiquez votre adresse et un repère, ou passez récupérer votre commande.' },
-              { icon: Wallet, t: 'Payez à la réception', d: 'Suivez la préparation en direct, puis réglez en espèces.' },
+              { icon: Wallet, t: 'Confirmez, payez à la réception', d: 'Suivez la préparation en direct, puis réglez en espèces.' },
             ].map((s, i) => (
               <li key={s.t} className="flex gap-4">
                 <span className="num flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-200 text-sm font-semibold text-ink-700">{i + 1}</span>
@@ -202,18 +206,10 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
               </li>
             ))}
           </ol>
+          <Link href="/commander" className="btn-primary btn-lg mt-10"><ShoppingBag className="h-5 w-5" />Commencer ma commande</Link>
         </div>
       </section>
 
-      <section className="bg-mangue-400">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-xl">
-            <h2 className="text-2xl font-semibold">Vous tenez un restaurant&nbsp;?</h2>
-            <p className="mt-2 text-ink-800">Publiez votre menu du jour, recevez les commandes en direct et suivez vos livreurs depuis un seul écran.</p>
-          </div>
-          <Link href="/inscription" className="btn-dark btn-lg"><Store className="h-4 w-4" />Ajouter mon restaurant</Link>
-        </div>
-      </section>
 
       <SiteFooter />
     </>

@@ -29,9 +29,9 @@ export default function PwaRegister() {
     if (url.pathname === '/' && url.searchParams.get(LAUNCH_PARAM) === LAUNCH_VALUE) {
       let home: string | null = null;
       try { home = localStorage.getItem(HOME_KEY); } catch { /* stockage indisponible */ }
-      if (home && home !== '/') { window.location.replace(home); return; }
-      url.searchParams.delete(LAUNCH_PARAM);
-      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      // Gérant, admin ou livreur : leur espace ; client : le parcours de commande
+      window.location.replace(home && home !== '/' ? home : '/commander');
+      return;
     }
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
     navigator.serviceWorker.register('/sw.js').catch(() => { /* le site fonctionne sans */ });
