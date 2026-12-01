@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, Bike, CheckCircle2, Crosshair, Loader2, MapPin, Minus, Plus, ShoppingBag, UtensilsCrossed, X } from 'lucide-react';
+import { AlertCircle, Bike, CheckCircle2, Crosshair, GalleryHorizontal, List, Loader2, MapPin, Minus, Plus, ShoppingBag, UtensilsCrossed, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import DishCarousel, { type DishSlide } from './DishCarousel';
+import FocusCarousel from './FocusCarousel';
 import { errMsg, fcfa } from '@/lib/utils';
 import type { Category, DailyMenu, DailyMenuItem, MenuItem, Restaurant } from '@/lib/types';
 
@@ -34,6 +35,7 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
   const router = useRouter();
   const [cart, setCart] = useState<Record<string, number>>({});
   const [checkout, setCheckout] = useState(false);
+  const [view, setView] = useState<'carousel' | 'list'>('carousel');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [pos, setPos] = useState<Position | null>(null);
@@ -129,6 +131,46 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
     );
   }
 
+  /** Carte d'un plat pour le carrousel par catégorie */
+  function dishCard(it: MenuItem) {
+    const special = dailyMap.get(it.id)?.special_price;
+    const stock = stockOf(it);
+    const soldOut = !it.is_available || stock === 0;
+    const q = cart[it.id] ?? 0;
+    return (
+      <article className="overflow-hidden rounded-2xl bg-white shadow-lg shadow-ink-900/10 ring-1 ring-ink-100">
+        <div className="relative aspect-[4/5]">
+          {it.image_url
+            ? <img src={it.image_url} alt="" draggable={false} loading="lazy" className={`pointer-events-none h-full w-full object-cover ${soldOut ? 'grayscale' : ''}`} />
+            : (
+              <div className="pagne flex h-full w-full items-center justify-center bg-gradient-to-br from-ink-800 to-ink-950">
+                <span className="font-display text-7xl font-extrabold text-mangue-400/90">{it.name[0]}</span>
+              </div>
+            )}
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/15 to-transparent" aria-hidden />
+          <div className="absolute left-3 top-3 flex flex-wrap gap-1">
+            {dailyMap.has(it.id) && <span className="badge bg-mangue-400 font-semibold text-ink-900 ring-mangue-500">Menu du jour</span>}
+            {stock !== null && stock > 0 && <span className="badge bg-white text-warn-700 ring-white">{stock} restante{stock > 1 ? 's' : ''}</span>}
+            {soldOut && <span className="badge bg-ink-900 text-white ring-ink-900">Épuisé</span>}
+          </div>
+          <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+            <h4 className="line-clamp-2 font-display text-lg font-bold leading-tight text-white">{it.name}</h4>
+            {it.description && <p className="mt-1 line-clamp-2 text-xs leading-snug text-white/75">{it.description}</p>}
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <span className="inline-flex flex-col">
+                <span className="num whitespace-nowrap rounded-md bg-mangue-400 px-2 py-0.5 text-sm font-semibold text-ink-900">{fcfa(priceOf(it))}</span>
+                {special != null && special !== it.price && <span className="num mt-0.5 text-[11px] text-white/60 line-through">{fcfa(it.price)}</span>}
+              </span>
+              {canOrder && !soldOut && (q === 0
+                ? <button type="button" onClick={() => add(it, 1)} className="btn-primary h-9 w-9 shrink-0 rounded-full p-0 sm:w-auto sm:rounded-md sm:px-3" aria-label={`Ajouter ${it.name}`}><Plus className="h-4 w-4" /><span className="hidden sm:inline">Ajouter</span></button>
+                : <div className="rounded-md ring-2 ring-white/80">{stepper(it)}</div>)}
+            </div>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
   function itemRow(it: MenuItem) {
     const special = dailyMap.get(it.id)?.special_price;
     const stock = stockOf(it);
@@ -220,7 +262,7 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
                     if (!it) return null;
                     return (cart[it.id] ?? 0) > 0
                       ? <div className="rounded-md ring-2 ring-white/80">{stepper(it)}</div>
-                      : <button type="button" onClick={() => add(it, 1)} className="btn-primary btn-sm h-9 shadow-lg"><Plus className="h-4 w-4" />Ajouter</button>;
+                      : <button type="button" onClick={() => add(it, 1)} className="btn-primary h-9 w-9 shrink-0 rounded-full p-0 shadow-lg sm:w-auto sm:rounded-md sm:px-3" aria-label={`Ajouter ${it.name}`}><Plus className="h-4 w-4" /><span className="hidden sm:inline">Ajouter</span></button>;
                   } : undefined}
                 />
               </div>
@@ -229,10 +271,37 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
           </section>
         )}
 
+        {visibleGroups.length > 0 && (
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="text-2xl font-bold">La carte</h2>
+            <div className="inline-flex rounded-md border border-ink-200 bg-white p-0.5" role="group" aria-label="Affichage de la carte">
+              <button type="button" onClick={() => setView('carousel')} aria-pressed={view === 'carousel'}
+                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-sm ${view === 'carousel' ? 'bg-ink-900 text-white' : 'text-ink-600'}`}>
+                <GalleryHorizontal className="h-4 w-4" /><span className="hidden sm:inline">Photos</span>
+              </button>
+              <button type="button" onClick={() => setView('list')} aria-pressed={view === 'list'}
+                className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-sm ${view === 'list' ? 'bg-ink-900 text-white' : 'text-ink-600'}`}>
+                <List className="h-4 w-4" /><span className="hidden sm:inline">Liste</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         {visibleGroups.map((g) => (
-          <section key={g.id} id={`cat-${g.id}`} className="mb-8 scroll-mt-32">
-            <h3 className="mb-1 text-lg font-semibold">{g.name}</h3>
-            <div className="card divide-y divide-ink-100 px-5">{g.list.map((it) => <div key={it.id}>{itemRow(it)}</div>)}</div>
+          <section key={g.id} id={`cat-${g.id}`} className="mb-10 scroll-mt-32">
+            <div className="mb-1 flex items-baseline justify-between gap-3">
+              <h3 className="text-xl font-bold">{g.name}</h3>
+              <span className="num text-sm text-ink-400">{g.list.length} plat{g.list.length > 1 ? 's' : ''}</span>
+            </div>
+            {view === 'carousel' ? (
+              <div className="-mx-4 sm:mx-0">
+                <FocusCarousel label={`Catégorie ${g.name}`}>
+                  {g.list.map((it) => <div key={it.id}>{dishCard(it)}</div>)}
+                </FocusCarousel>
+              </div>
+            ) : (
+              <div className="card divide-y divide-ink-100 px-5">{g.list.map((it) => <div key={it.id}>{itemRow(it)}</div>)}</div>
+            )}
           </section>
         ))}
         {items.length === 0 && <p className="text-ink-500">La carte n’est pas encore disponible.</p>}

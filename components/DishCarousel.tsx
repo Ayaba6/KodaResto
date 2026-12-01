@@ -166,7 +166,7 @@ export default function DishCarousel({
                   {s.subtitle && <p className="mt-0.5 truncate text-sm text-white/75">{s.subtitle}</p>}
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <p className="inline-flex items-baseline gap-2">
-                      <span className="num rounded-md bg-mangue-400 px-2 py-0.5 text-sm font-semibold text-ink-900">{fcfa(s.price)}</span>
+                      <span className="num whitespace-nowrap rounded-md bg-mangue-400 px-2 py-0.5 text-sm font-semibold text-ink-900">{fcfa(s.price)}</span>
                       {s.oldPrice != null && s.oldPrice !== s.price && <span className="num text-xs text-white/60 line-through">{fcfa(s.oldPrice)}</span>}
                     </p>
                     {action && active && <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>{action(s)}</div>}
