@@ -66,3 +66,16 @@
 /* Masque la barre de défilement des carrousels (le défilement reste possible) */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Impression de l'affiche QR : seule la zone .print-area sort, en A4 */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; left: 0; top: 0; width: 100% !important; max-width: none !important; margin: 0; }
+  .print-area .poster { border: 0; box-shadow: none; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-area .poster-title { font-size: 46pt; }
+  .print-area .poster-qr { max-width: 115mm; }
+  .print-area .poster-cta { font-size: 24pt; }
+}

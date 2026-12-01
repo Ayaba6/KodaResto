@@ -3,13 +3,18 @@
 import { useEffect } from 'react';
 
 const HOME_KEY = 'kodaresto-home';
-/** Paramètre ajouté à l'adresse de démarrage de l'appli installée (voir app/manifest.ts) */
+/** Paramètre ajouté à l'adresse de démarrage de l'appli installée (voir public/manifest-client.webmanifest) */
 export const LAUNCH_PARAM = 'source';
 export const LAUNCH_VALUE = 'pwa';
 
 /** Retient l'écran d'accueil de l'appli installée (tableau de bord, admin ou espace livreur). */
 export function rememberAppHome(path: string) {
   try { localStorage.setItem(HOME_KEY, path); } catch { /* stockage indisponible */ }
+}
+
+/** Écran retenu sur cet appareil, ou null. */
+export function readAppHome() {
+  try { return localStorage.getItem(HOME_KEY); } catch { return null; }
 }
 
 /** Oublie l'écran retenu (à la déconnexion). */

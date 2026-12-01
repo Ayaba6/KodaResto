@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  BookOpen, Bike, ExternalLink, LayoutDashboard, LogOut, Menu as MenuIcon, Receipt, Settings, ShieldCheck, UtensilsCrossed, X,
+  BookOpen, Bike, ExternalLink, LayoutDashboard, LogOut, Menu as MenuIcon, QrCode, Receipt, Settings, ShieldCheck, Users, UtensilsCrossed, X,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from './ui';
 import InstallButton from './InstallButton';
 import { forgetAppHome, rememberAppHome } from './PwaRegister';
+import { staffCanOpen } from './RoleGate';
 
 const LINKS = [
   { href: '/dashboard', label: 'Vue d’ensemble', short: 'Accueil', icon: LayoutDashboard },
@@ -17,20 +18,25 @@ const LINKS = [
   { href: '/dashboard/menu-du-jour', label: 'Menu du jour', short: 'Du jour', icon: UtensilsCrossed },
   { href: '/dashboard/menu', label: 'Carte', short: 'Carte', icon: BookOpen },
   { href: '/dashboard/livreurs', label: 'Livreurs', short: 'Livreurs', icon: Bike },
+  { href: '/dashboard/equipe', label: 'Équipe', short: 'Équipe', icon: Users },
+  { href: '/dashboard/partager', label: 'QR code & affiche', short: 'Partager', icon: QrCode },
   { href: '/dashboard/parametres', label: 'Paramètres', short: 'Paramètres', icon: Settings },
 ];
-const TABS = LINKS.slice(0, 4);        // barre du bas sur mobile
-const MORE = LINKS.slice(4);           // dans « Plus »
 
-type Props = { restaurantId: string; name: string; slug: string; isAdmin: boolean; isOpen: boolean };
+type Props = { restaurantId: string; name: string; slug: string; isAdmin: boolean; isOpen: boolean; role: string };
 
-export default function DashboardNav({ restaurantId, name, slug, isAdmin, isOpen }: Props) {
+export default function DashboardNav({ restaurantId, name, slug, isAdmin, isOpen, role }: Props) {
+  const staff = role === 'staff';
+  // Les employés ne voient que les pages qui leur sont ouvertes
+  const links = staff ? LINKS.filter((l) => staffCanOpen(l.href)) : LINKS;
+  const TABS = staff ? links : links.slice(0, 4);   // barre du bas sur mobile
+  const MORE = staff ? [] : links.slice(4);         // dans « Plus »
   const path = usePathname();
   const router = useRouter();
   const [newOrders, setNewOrders] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
 
-  useEffect(() => { rememberAppHome('/dashboard'); }, []);
+  useEffect(() => { rememberAppHome(staff ? '/dashboard/commandes' : '/dashboard'); }, [staff]);
   useEffect(() => { setMoreOpen(false); }, [path]);
 
   // Nombre de commandes en attente d'acceptation, mis à jour en direct
@@ -82,7 +88,7 @@ export default function DashboardNav({ restaurantId, name, slug, isAdmin, isOpen
           </div>
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Navigation">
-          {LINKS.map((l) => {
+          {links.map((l) => {
             const active = isActive(l.href);
             return (
               <Link key={l.href} href={l.href} className={item(active)} aria-current={active ? 'page' : undefined}>
@@ -94,7 +100,7 @@ export default function DashboardNav({ restaurantId, name, slug, isAdmin, isOpen
         </nav>
         <div className="space-y-1 border-t border-white/10 p-3">
           <a href={`/r/${slug}`} target="_blank" className={item(false)}><ExternalLink className="h-4 w-4" />Ma page publique</a>
-          <InstallButton className={`${item(false)} w-full`} label="Installer l’application" />
+          <InstallButton className={`${item(false)} w-full`} label="Installer KodaResto Pro" />
           {isAdmin && <a href="/admin" className={item(false)}><ShieldCheck className="h-4 w-4" />Administration</a>}
           <button onClick={logout} className={`${item(false)} w-full`}><LogOut className="h-4 w-4" />Déconnexion</button>
         </div>
@@ -116,7 +122,7 @@ export default function DashboardNav({ restaurantId, name, slug, isAdmin, isOpen
 
       {/* ───────── Mobile : barre d'onglets en bas ───────── */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Navigation">
-        <ul className="grid grid-cols-5">
+        <ul className={`grid ${staff ? 'grid-cols-2' : 'grid-cols-5'}`}>
           {TABS.map((t) => {
             const active = isActive(t.href);
             return (
@@ -164,7 +170,7 @@ export default function DashboardNav({ restaurantId, name, slug, isAdmin, isOpen
                 </li>
               ))}
               <li><a href={`/r/${slug}`} target="_blank" className="flex items-center gap-3 rounded-lg px-3 py-3 text-[15px] text-ink-800"><ExternalLink className="h-5 w-5 text-ink-500" />Ma page publique</a></li>
-              <li><InstallButton className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] text-ink-800" label="Installer l’application" /></li>
+              <li><InstallButton className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] text-ink-800" label="Installer KodaResto Pro" /></li>
               {isAdmin && <li><a href="/admin" className="flex items-center gap-3 rounded-lg px-3 py-3 text-[15px] text-ink-800"><ShieldCheck className="h-5 w-5 text-ink-500" />Administration</a></li>}
               <li className="mt-1 border-t border-ink-100 pt-1">
                 <button onClick={logout} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] text-red-700"><LogOut className="h-5 w-5" />Déconnexion</button>

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ExternalLink, LogOut, Menu as MenuIcon, Plus, Store, X } from 'lucide-react';
+import { ExternalLink, LogOut, Menu as MenuIcon, Plus, ShieldCheck, Store, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from './ui';
 import InstallButton from './InstallButton';
@@ -33,6 +33,7 @@ export default function AdminNav() {
 
   const onList = path === '/admin' || path.startsWith('/admin/r');
   const onNew = path === '/admin/nouveau';
+  const onSec = path === '/admin/securite';
   const link = (active: boolean) => `inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors ${active ? 'bg-white/10 text-white' : 'text-ink-300 hover:text-white'}`;
   const badge = (n: number, className = '') => n > 0 && (
     <span className={`num inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-mangue-400 px-1.5 text-[11px] font-semibold leading-5 text-ink-900 ${className}`}>{n}</span>
@@ -54,6 +55,7 @@ export default function AdminNav() {
             <Link href="/admin" className={link(onList)}><Store className="h-4 w-4" />Restaurants{badge(pending)}</Link>
             <Link href="/admin/nouveau" className={link(onNew)}><Plus className="h-4 w-4" />Nouveau</Link>
             <a href="/" target="_blank" className={link(false)}><ExternalLink className="h-4 w-4" />Annuaire</a>
+            <Link href="/admin/securite" className={link(onSec)}><ShieldCheck className="h-4 w-4" />Sécurité</Link>
             <button onClick={logout} className={link(false)}><LogOut className="h-4 w-4" />Déconnexion</button>
           </nav>
         </div>
@@ -83,7 +85,8 @@ export default function AdminNav() {
             </a>
           </li>
           <li>
-            <button type="button" onClick={() => setMoreOpen(true)} className={tab(false)} aria-expanded={moreOpen} aria-haspopup="dialog">
+            <button type="button" onClick={() => setMoreOpen(true)} className={tab(onSec)} aria-expanded={moreOpen} aria-haspopup="dialog">
+              {onSec && bar}
               <MenuIcon className="h-[22px] w-[22px]" strokeWidth={1.8} />
               Plus
             </button>
@@ -105,8 +108,9 @@ export default function AdminNav() {
               {pending > 0 && (
                 <li><Link href="/admin?statut=pending" className="flex items-center gap-3 rounded-lg px-3 py-3 text-[15px] text-ink-800"><Store className="h-5 w-5 text-ink-500" />Voir les restaurants en attente</Link></li>
               )}
+              <li><Link href="/admin/securite" className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[15px] ${onSec ? 'bg-piment-50 font-medium text-piment-700' : 'text-ink-800'}`}><ShieldCheck className="h-5 w-5 text-ink-500" />Sécurité du compte</Link></li>
               <li><a href="/dashboard" className="flex items-center gap-3 rounded-lg px-3 py-3 text-[15px] text-ink-800"><Store className="h-5 w-5 text-ink-500" />Espace restaurant</a></li>
-              <li><InstallButton className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] text-ink-800" label="Installer l’application" /></li>
+              <li><InstallButton className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] text-ink-800" label="Installer KodaResto Pro" /></li>
               <li className="mt-1 border-t border-ink-100 pt-1">
                 <button onClick={logout} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] text-red-700"><LogOut className="h-5 w-5" />Déconnexion</button>
               </li>

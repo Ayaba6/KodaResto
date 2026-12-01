@@ -4,10 +4,13 @@ import { Clock, ShieldCheck, Store, XCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { RestaurantProvider } from '@/components/RestaurantContext';
 import DashboardNav from '@/components/DashboardNav';
+import RoleGate from '@/components/RoleGate';
 import { Logo, Notice } from '@/components/ui';
 import type { Restaurant } from '@/lib/types';
+import { proMetadata } from '@/lib/pro-meta';
 
 export const dynamic = 'force-dynamic';
+export const metadata = proMetadata;
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = createClient();
@@ -21,8 +24,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (e1) console.error('[dashboard] restaurant_members :', e1.message);
   if (e2) console.error('[dashboard] is_platform_admin :', e2.message);
 
-  const isAdmin = adminFlag === true;
+  // Compte super admin : la fonction SQL répond « non » tant que la double vérification
+  // n'est pas faite, on lit donc aussi le drapeau du profil pour l'envoyer vers /admin.
+  const { data: profile } = adminFlag === true ? { data: null }
+    : await supabase.from('profiles').select('is_platform_admin').eq('id', user.id).maybeSingle();
+  const isAdmin = adminFlag === true || (profile as { is_platform_admin?: boolean } | null)?.is_platform_admin === true;
   const restaurant = (member as unknown as { restaurants: Restaurant } | null)?.restaurants;
+  const role = (member as { role?: string } | null)?.role ?? 'staff';
 
   if (!member || !restaurant) {
     // Super admin sans restaurant : directement vers l'administration
@@ -54,9 +62,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
-    <RestaurantProvider restaurant={restaurant} role={(member as { role: string }).role}>
+    <RestaurantProvider restaurant={restaurant} role={role}>
       <div className="min-h-screen md:flex">
-        <DashboardNav restaurantId={restaurant.id} name={restaurant.name} slug={restaurant.slug} isAdmin={isAdmin} isOpen={restaurant.is_open} />
+        <DashboardNav restaurantId={restaurant.id} name={restaurant.name} slug={restaurant.slug} isAdmin={isAdmin} isOpen={restaurant.is_open} role={role} />
         <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 md:px-10 md:py-8">
           <div className="mx-auto max-w-6xl">
             {restaurant.status === 'pending' && (
@@ -65,7 +73,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {restaurant.status === 'suspended' && (
               <div className="mb-6"><Notice tone="danger" icon={XCircle}>Votre compte est suspendu et n’apparaît plus dans l’annuaire. Contactez Kodalink pour le réactiver.</Notice></div>
             )}
-            {children}
+            <RoleGate role={role}>{children}</RoleGate>
           </div>
         </main>
       </div>

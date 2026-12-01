@@ -4,9 +4,10 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireAdmin } from './guard';
+import { formatPhone, isPhoneAccount, isValidPin, normalizePhone, phoneToEmail, randomPin } from '@/lib/phone-login';
 
 export type CreateResult =
-  | { ok: true; id: string; slug: string; email: string; password: string; ownerName: string; phone: string; name: string }
+  | { ok: true; id: string; slug: string; kind: 'phone' | 'email'; login: string; secret: string; ownerName: string; phone: string; name: string }
   | { ok: false; error: string };
 
 function randomPassword() {
@@ -23,11 +24,17 @@ export async function createRestaurantAction(_prev: CreateResult | null, formDat
   const city = get('city');
   const phone = get('phone');
   const ownerName = get('owner_name');
-  const email = get('email').toLowerCase();
-  const password = get('password') || randomPassword();
+  const kind = get('login_kind') === 'email' ? 'email' : 'phone';
+  // Téléphone + code PIN (par défaut) ou email + mot de passe
+  const loginPhone = normalizePhone(get('login_phone') || phone);
+  const email = kind === 'phone' ? phoneToEmail(loginPhone) : get('email').toLowerCase();
+  const password = kind === 'phone' ? (get('pin') || randomPin()) : (get('password') || randomPassword());
 
-  if (!name || !city || !phone || !ownerName || !email) return { ok: false, error: 'Remplissez tous les champs obligatoires.' };
-  if (password.length < 6) return { ok: false, error: 'Le mot de passe doit faire au moins 6 caractères.' };
+  if (!name || !city || !phone || !ownerName) return { ok: false, error: 'Remplissez tous les champs obligatoires.' };
+  if (kind === 'phone' && loginPhone.length < 8) return { ok: false, error: 'Numéro de connexion invalide.' };
+  if (kind === 'phone' && !isValidPin(password)) return { ok: false, error: 'Le code PIN doit contenir exactement 6 chiffres.' };
+  if (kind === 'email' && !email) return { ok: false, error: 'Indiquez l’email de connexion.' };
+  if (kind === 'email' && password.length < 6) return { ok: false, error: 'Le mot de passe doit faire au moins 6 caractères.' };
 
   const admin = createAdminClient();
 
@@ -37,7 +44,7 @@ export async function createRestaurantAction(_prev: CreateResult | null, formDat
   });
   if (e1 || !created.user) {
     const msg = e1?.message ?? '';
-    return { ok: false, error: /already|registered|exists/i.test(msg) ? 'Cet email a déjà un compte.' : msg || 'Création du compte impossible.' };
+    return { ok: false, error: /already|registered|exists/i.test(msg) ? (kind === 'phone' ? 'Ce numéro a déjà un compte.' : 'Cet email a déjà un compte.') : msg || 'Création du compte impossible.' };
   }
 
   // 2. Restaurant rattaché à ce compte
@@ -53,7 +60,7 @@ export async function createRestaurantAction(_prev: CreateResult | null, formDat
 
   revalidatePath('/admin');
   const r = data as { id: string; slug: string };
-  return { ok: true, id: r.id, slug: r.slug, email, password, ownerName, phone, name };
+  return { ok: true, id: r.id, slug: r.slug, kind, login: kind === 'phone' ? formatPhone(loginPhone) : email, secret: password, ownerName, phone, name };
 }
 
 export async function updateRestaurantAction(formData: FormData) {
@@ -82,8 +89,12 @@ export async function setStatusAction(formData: FormData) {
 export async function resetPasswordAction(_prev: { password?: string; error?: string } | null, formData: FormData) {
   await requireAdmin();
   const ownerId = String(formData.get('owner_id'));
-  const password = String(formData.get('password') ?? '').trim() || randomPassword();
-  if (password.length < 6) return { error: 'Au moins 6 caractères.' };
+  const { data: u } = await createAdminClient().auth.admin.getUserById(ownerId);
+  const phone = isPhoneAccount(u?.user?.email);
+  const typed = String(formData.get('password') ?? '').trim();
+  const password = typed || (phone ? randomPin() : randomPassword());
+  if (phone && !isValidPin(password)) return { error: 'Le code PIN doit contenir exactement 6 chiffres.' };
+  if (!phone && password.length < 6) return { error: 'Au moins 6 caractères.' };
   const { error } = await createAdminClient().auth.admin.updateUserById(ownerId, { password });
   if (error) return { error: error.message };
   return { password };

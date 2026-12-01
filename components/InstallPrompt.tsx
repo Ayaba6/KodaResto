@@ -1,18 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Share, SquarePlus, X } from 'lucide-react';
 import LogoMark from './LogoMark';
+import { isProPath } from '@/lib/pro-meta';
 
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
 
 const DISMISS_KEY = 'kodaresto-install-dismissed';
+const PRO_DISMISS_KEY = 'kodaresto-pro-install-dismissed';
 const SNOOZE_DAYS = 3;   // « Plus tard » : on repropose après 3 jours
 const DELAY_MS = 1500;   // laisse la page s'afficher avant le bandeau
 
-function snoozed() {
+function snoozed(key: string) {
   try {
-    const t = Number(localStorage.getItem(DISMISS_KEY) || 0);
+    const t = Number(localStorage.getItem(key) || 0);
     return Date.now() - t < SNOOZE_DAYS * 24 * 3600 * 1000;
   } catch { return false; }
 }
@@ -23,13 +26,17 @@ function snoozed() {
  * - iPhone / iPad (Safari) : le bandeau explique « Partager > Sur l'écran d'accueil » (Apple ne permet pas mieux).
  */
 export default function InstallPrompt() {
+  // Pages pro : on propose l'appli « KodaResto Pro » (manifeste séparé), ailleurs l'appli client
+  const pro = isProPath(usePathname() ?? '');
+  const key = pro ? PRO_DISMISS_KEY : DISMISS_KEY;
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [mode, setMode] = useState<'android' | 'ios' | null>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
-    if (standalone || snoozed()) return;
+    setOpen(false);
+    if (standalone || snoozed(key)) return;
 
     const ua = navigator.userAgent;
     const isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -57,10 +64,10 @@ export default function InstallPrompt() {
       window.removeEventListener('appinstalled', onInstalled);
       if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [key]);
 
   function later() {
-    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* stockage indisponible */ }
+    try { localStorage.setItem(key, String(Date.now())); } catch { /* stockage indisponible */ }
     setOpen(false);
   }
 
@@ -69,6 +76,7 @@ export default function InstallPrompt() {
     await deferred.prompt();
     const { outcome } = await deferred.userChoice;
     setDeferred(null);
+    (window as unknown as { __kodaInstall?: BeforeInstallPromptEvent }).__kodaInstall = undefined; // une invitation ne sert qu'une fois
     if (outcome === 'dismissed') later(); else setOpen(false);
   }
 
@@ -78,13 +86,18 @@ export default function InstallPrompt() {
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex justify-center p-3 sm:bottom-4 sm:p-0" role="dialog" aria-labelledby="install-title" aria-live="polite">
       <div className="install-in pointer-events-auto w-full max-w-md overflow-hidden rounded-xl border border-ink-100 bg-white shadow-2xl shadow-ink-900/25">
         <div className="flex items-start gap-3 p-4">
-          <LogoMark className="h-12 w-12 shrink-0 rounded-[11px]" />
+          {pro
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src="/icons/pro-192.png" alt="" className="h-12 w-12 shrink-0 rounded-[11px]" />
+            : <LogoMark className="h-12 w-12 shrink-0 rounded-[11px]" />}
           <div className="min-w-0 flex-1">
-            <p id="install-title" className="font-semibold">Installer KodaResto</p>
+            <p id="install-title" className="font-semibold">{pro ? 'Installer KodaResto Pro' : 'Installer KodaResto'}</p>
             <p className="mt-0.5 text-sm text-ink-500">
-              {mode === 'android'
-                ? 'Ajoutez l’appli à votre écran d’accueil : ouverture en un geste, plein écran, sans passer par le navigateur.'
-                : 'Ajoutez l’appli à votre écran d’accueil pour l’ouvrir en un geste, en plein écran.'}
+              {pro
+                ? 'L’appli de votre restaurant : commandes en direct, menu du jour et livreurs, ouverts en un geste.'
+                : mode === 'android'
+                  ? 'Ajoutez l’appli à votre écran d’accueil : ouverture en un geste, plein écran, sans passer par le navigateur.'
+                  : 'Ajoutez l’appli à votre écran d’accueil pour l’ouvrir en un geste, en plein écran.'}
             </p>
           </div>
           <button onClick={later} className="icon-btn -mr-2 -mt-2" aria-label="Fermer"><X className="h-4 w-4" /></button>

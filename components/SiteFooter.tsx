@@ -20,7 +20,7 @@ export default function SiteFooter() {
       </div>
       <div className="border-t border-ink-100">
         <div className="mx-auto flex max-w-6xl justify-end px-4 py-3 sm:px-6">
-          <Link href="/connexion" className="text-xs text-ink-400 hover:text-ink-700">Espace pro</Link>
+          <a href="/pro" className="text-xs text-ink-400 hover:text-ink-700">Espace pro</a>
         </div>
       </div>
     </footer>

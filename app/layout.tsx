@@ -10,6 +10,7 @@ const display = Bricolage_Grotesque({ subsets: ['latin'], weight: ['600', '700',
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
   applicationName: 'KodaResto',
+  manifest: '/manifest-client.webmanifest', // appli client ; les pages pro utilisent /manifest-pro.webmanifest
   appleWebApp: { capable: true, title: 'KodaResto', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
   title: 'KodaResto — Les menus du jour près de chez vous',

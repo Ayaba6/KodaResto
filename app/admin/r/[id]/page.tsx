@@ -8,6 +8,7 @@ import ResetPasswordForm from '@/components/ResetPasswordForm';
 import { PageHeader, StatCard } from '@/components/ui';
 import { STATUS_BADGE, STATUS_LABEL } from '@/lib/admin-labels';
 import { fcfa } from '@/lib/utils';
+import { isPhoneAccount, loginLabel } from '@/lib/phone-login';
 import type { Restaurant } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -75,14 +76,14 @@ export default async function GererRestaurant({ params }: { params: { id: string
             <div className="space-y-4 p-5">
               <div className="text-sm">
                 <p className="font-medium">{ownerName || 'Nom non renseigné'}</p>
-                <p className="text-ink-500">{owner?.email ?? 'Compte introuvable'}</p>
+                <p className="num text-ink-500">{owner ? `${isPhoneAccount(owner.email) ? 'Téléphone' : 'Email'} : ${loginLabel(owner.email)}` : 'Compte introuvable'}</p>
                 <p className={`mt-1 text-xs ${owner?.last_sign_in_at ? 'text-ink-400' : 'text-warn-700'}`}>
                   {owner?.last_sign_in_at ? `Dernière connexion le ${new Date(owner.last_sign_in_at).toLocaleString('fr-FR')}` : 'Ne s’est encore jamais connecté'}
                 </p>
               </div>
               {owner && (
                 <div>
-                  <p className="label">Nouveau mot de passe</p>
+                  <p className="label">{isPhoneAccount(owner.email) ? 'Nouveau code PIN' : 'Nouveau mot de passe'}</p>
                   <ResetPasswordForm ownerId={owner.id} email={owner.email ?? ''} ownerName={ownerName} phone={r.whatsapp || r.phone || ''} name={r.name} />
                 </div>
               )}

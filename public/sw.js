@@ -3,7 +3,7 @@
  * - Fichiers statiques (_next/static, icônes, polices) : cache d'abord.
  * - Supabase et toutes les requêtes non-GET : jamais mises en cache.
  */
-const VERSION = 'kodaresto-v2'; // à incrémenter quand les icônes ou le logo changent
+const VERSION = 'kodaresto-v3'; // à incrémenter quand les icônes ou le logo changent
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png', '/brand/logo-mark.svg'];

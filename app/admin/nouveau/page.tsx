@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
-import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Mail, Smartphone } from 'lucide-react';
 import { createRestaurantAction, type CreateResult } from '../actions';
 import CredentialsCard from '@/components/CredentialsCard';
 import { PageHeader } from '@/components/ui';
@@ -23,6 +24,7 @@ function Group({ title, description, children }: { title: string; description: s
 
 export default function NouveauRestaurant() {
   const [state, action] = useFormState<CreateResult | null, FormData>(createRestaurantAction, null);
+  const [kind, setKind] = useState<'phone' | 'email'>('phone');
 
   if (state?.ok) {
     return (
@@ -32,7 +34,7 @@ export default function NouveauRestaurant() {
             <CheckCircle2 className="h-6 w-6 shrink-0 text-ok-600" />
             <div><h1 className="text-xl font-semibold">{state.name} est créé</h1><p className="text-sm text-ink-500">Le compte de {state.ownerName} est actif. Transmettez-lui ses identifiants.</p></div>
           </div>
-          <CredentialsCard name={state.name} ownerName={state.ownerName} email={state.email} password={state.password} phone={state.phone} slug={state.slug} />
+          <CredentialsCard name={state.name} ownerName={state.ownerName} kind={state.kind} login={state.login} secret={state.secret} phone={state.phone} slug={state.slug} />
           <div className="flex flex-wrap gap-2 border-t border-ink-100 pt-5">
             <Link href={`/admin/r/${state.id}`} className="btn-dark">Gérer ce restaurant</Link>
             <a href="/admin/nouveau" className="btn-outline">Créer un autre restaurant</a>
@@ -68,10 +70,32 @@ export default function NouveauRestaurant() {
 
       <Group title="Gérant" description="La personne qui se connecte pour gérer le restaurant.">
         <div><label className="label" htmlFor="owner_name">Nom complet</label><input id="owner_name" name="owner_name" required className="input" /></div>
-        <div><label className="label" htmlFor="email">Email de connexion</label><input id="email" name="email" type="email" required className="input" /></div>
-        <div className="sm:col-span-2"><label className="label" htmlFor="password">Mot de passe</label>
-          <input id="password" name="password" minLength={6} className="input" placeholder="Laissez vide pour en générer un" />
-          <p className="hint">Au moins 6 caractères. Le gérant pourra le communiquer à son équipe.</p></div>
+        <div>
+          <p className="label">Connexion avec</p>
+          <input type="hidden" name="login_kind" value={kind} />
+          <div className="grid grid-cols-2 gap-1 rounded-md border border-ink-200 bg-white p-0.5" role="radiogroup" aria-label="Mode de connexion">
+            <button type="button" role="radio" aria-checked={kind === 'phone'} onClick={() => setKind('phone')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded px-2 py-2 text-sm ${kind === 'phone' ? 'bg-ink-900 text-white' : 'text-ink-600'}`}><Smartphone className="h-4 w-4" />Téléphone</button>
+            <button type="button" role="radio" aria-checked={kind === 'email'} onClick={() => setKind('email')}
+              className={`inline-flex items-center justify-center gap-1.5 rounded px-2 py-2 text-sm ${kind === 'email' ? 'bg-ink-900 text-white' : 'text-ink-600'}`}><Mail className="h-4 w-4" />Email</button>
+          </div>
+        </div>
+        {kind === 'phone' ? (
+          <>
+            <div><label className="label" htmlFor="login_phone">Téléphone de connexion</label>
+              <input id="login_phone" name="login_phone" type="tel" inputMode="tel" className="input" placeholder="Vide : le téléphone du restaurant" /></div>
+            <div><label className="label" htmlFor="pin">Code PIN (6 chiffres)</label>
+              <input id="pin" name="pin" inputMode="numeric" pattern="\d{6}" maxLength={6} className="input num tracking-widest placeholder:tracking-normal" placeholder="Vide : généré automatiquement" />
+              <p className="hint">Recommandé : pas besoin d’email, le gérant se connecte avec son numéro.</p></div>
+          </>
+        ) : (
+          <>
+            <div><label className="label" htmlFor="email">Email de connexion</label><input id="email" name="email" type="email" required className="input" /></div>
+            <div><label className="label" htmlFor="password">Mot de passe</label>
+              <input id="password" name="password" minLength={6} className="input" placeholder="Vide : généré automatiquement" />
+              <p className="hint">Au moins 6 caractères.</p></div>
+          </>
+        )}
       </Group>
 
       <div className="flex flex-wrap items-center justify-end gap-3 pt-6">
