@@ -48,7 +48,7 @@ export default async function RestaurantPage({ params }: { params: { slug: strin
   return (
     <>
       <SiteHeader />
-      <div className="relative h-48 bg-ink-800 sm:h-64">
+      <div className="pagne relative h-48 bg-ink-900 sm:h-64">
         {restaurant.cover_url && <img src={restaurant.cover_url} alt="" className="h-full w-full object-cover opacity-90" />}
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950/60 to-transparent" />
       </div>
@@ -58,7 +58,7 @@ export default async function RestaurantPage({ params }: { params: { slug: strin
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-ink-100 bg-white">
               {restaurant.logo_url ? <img src={restaurant.logo_url} alt="" className="h-full w-full object-cover" />
-                : <div className="flex h-full items-center justify-center bg-ink-900 text-2xl font-semibold text-white">{restaurant.name[0]}</div>}
+                : <div className="flex h-full items-center justify-center bg-ink-900 font-display text-3xl font-extrabold text-mangue-400">{restaurant.name[0]}</div>}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">

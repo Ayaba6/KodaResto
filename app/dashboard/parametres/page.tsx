@@ -61,7 +61,7 @@ export default function Parametres() {
     <label className="flex cursor-pointer items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
       <span><span className="block text-sm font-medium">{label}</span><span className="block text-sm text-ink-500">{hint}</span></span>
       <input type="checkbox" className="peer sr-only" checked={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.checked })} />
-      <span className={`relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-bissap-600 ${f[key] ? 'bg-ok-600' : 'bg-ink-200'}`}>
+      <span className={`relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-piment-600 ${f[key] ? 'bg-ok-600' : 'bg-ink-200'}`}>
         <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${f[key] ? 'left-[18px]' : 'left-0.5'}`} />
       </span>
     </label>

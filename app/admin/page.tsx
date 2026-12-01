@@ -81,7 +81,7 @@ export default async function Admin({ searchParams }: { searchParams: { q?: stri
               {restaurants.map((r) => (
                 <tr key={r.id} className="hover:bg-ink-50/50">
                   <td>
-                    <Link href={`/admin/r/${r.id}`} className="font-medium hover:text-bissap-700">{r.name}</Link>
+                    <Link href={`/admin/r/${r.id}`} className="font-medium hover:text-piment-700">{r.name}</Link>
                     <p className="num text-xs text-ink-400">Créé le {new Date(r.created_at).toLocaleDateString('fr-FR')}</p>
                   </td>
                   <td className="text-ink-600">{r.city}</td>

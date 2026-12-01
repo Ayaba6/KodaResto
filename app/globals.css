@@ -5,8 +5,9 @@
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-canvas font-sans text-ink-900 antialiased; font-feature-settings: 'kern'; }
-  h1, h2, h3 { @apply tracking-tight text-ink-900; }
-  :focus-visible { outline: 2px solid theme('colors.bissap.600'); outline-offset: 2px; }
+  h1, h2, h3 { @apply font-display tracking-tight text-ink-900; }
+  h4, .section-title { font-family: var(--font-plex), system-ui, sans-serif; }
+  :focus-visible { outline: 2px solid theme('colors.piment.600'); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
@@ -16,7 +17,7 @@
   .btn { @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50; }
   .btn-sm { @apply h-8 px-3 text-[13px]; }
   .btn-lg { @apply h-12 px-6 text-base; }
-  .btn-primary { @apply btn bg-bissap-600 text-white hover:bg-bissap-700; }
+  .btn-primary { @apply btn bg-piment-600 text-white hover:bg-piment-700; }
   .btn-dark { @apply btn bg-ink-900 text-white hover:bg-ink-800; }
   .btn-outline { @apply btn border border-ink-200 bg-white text-ink-800 hover:border-ink-300 hover:bg-ink-50; }
   .btn-ghost { @apply btn text-ink-600 hover:bg-ink-50 hover:text-ink-900; }
@@ -24,7 +25,7 @@
   .btn-success { @apply btn bg-ok-600 text-white hover:bg-ok-700; }
   .icon-btn { @apply inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900; }
 
-  .input { @apply block w-full rounded-md border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-300 transition-colors focus:border-bissap-600 focus:outline-none focus:ring-2 focus:ring-bissap-100 disabled:bg-ink-50 disabled:text-ink-400; }
+  .input { @apply block w-full rounded-md border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-300 transition-colors focus:border-piment-600 focus:outline-none focus:ring-2 focus:ring-piment-100 disabled:bg-ink-50 disabled:text-ink-400; }
   .label { @apply mb-1.5 block text-sm font-medium text-ink-800; }
   .hint { @apply mt-1 text-xs text-ink-400; }
 
@@ -34,7 +35,7 @@
 
   .badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset; }
   .badge-neutral { @apply badge bg-ink-50 text-ink-600 ring-ink-100; }
-  .badge-accent { @apply badge bg-bissap-50 text-bissap-700 ring-bissap-100; }
+  .badge-accent { @apply badge bg-piment-50 text-piment-700 ring-piment-100; }
   .badge-ok { @apply badge bg-ok-50 text-ok-700 ring-ok-600/20; }
   .badge-warn { @apply badge bg-warn-50 text-warn-700 ring-warn-600/20; }
   .badge-danger { @apply badge bg-red-50 text-red-700 ring-red-600/20; }
@@ -46,7 +47,15 @@
   .table-base tr:last-child td { @apply border-b-0; }
 }
 
-@keyframes arrive { from { background-color: theme('colors.bissap.50'); } to { background-color: white; } }
+/* Motif inspiré du Faso Dan Fani : bandes tissées très discrètes */
+.pagne {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 22px, rgba(255,255,255,0.05) 22px 26px, transparent 26px 48px, rgba(245,180,0,0.05) 48px 50px, transparent 50px 72px);
+}
+/* Liseré tricolore piment, mangue, vert */
+.pagne-band { background: linear-gradient(90deg, #C2361E 0 33.3%, #F5B400 33.3% 66.6%, #1E8A4C 66.6% 100%); }
+
+@keyframes arrive { from { background-color: theme('colors.piment.50'); } to { background-color: white; } }
 .arrive { animation: arrive 2.4s ease-out; }
 
 @keyframes install-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }

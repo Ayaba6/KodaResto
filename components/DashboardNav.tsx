@@ -33,7 +33,8 @@ export default function DashboardNav({ name, slug, isAdmin, isOpen }: { name: st
     `flex items-center gap-3 whitespace-nowrap rounded-md px-3 py-2 text-sm transition-colors ${active ? 'bg-white/10 font-medium text-white' : 'text-ink-300 hover:bg-white/5 hover:text-white'}`;
 
   return (
-    <aside className="bg-ink-900 md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
+    <aside className="relative bg-ink-900 md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col">
+      <div className="pagne-band h-1 w-full" aria-hidden />
       <div className="flex items-center justify-between px-4 py-4 md:block md:px-5 md:py-5">
         <Logo dark href="/dashboard" />
         <div className="md:mt-6">

@@ -84,7 +84,7 @@ export default function SuiviCommande({ params }: { params: { code: string } }) 
                 return (
                   <li key={st.s} className="relative flex gap-4 pb-6 last:pb-0">
                     {i < steps.length - 1 && <span className={`absolute left-[17px] top-9 h-[calc(100%-2.25rem)] w-px ${done ? 'bg-ink-900' : 'bg-ink-100'}`} aria-hidden />}
-                    <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${active ? 'border-bissap-600 bg-bissap-600 text-white' : done ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-300'}`}>
+                    <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${active ? 'border-piment-600 bg-piment-600 text-white' : done ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-300'}`}>
                       <st.icon className="h-4 w-4" />
                     </span>
                     <div className="pt-1.5">

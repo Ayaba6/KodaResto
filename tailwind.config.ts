@@ -1,8 +1,9 @@
 import type { Config } from 'tailwindcss';
 
-const bissap = {
-  50: '#FCEEF3', 100: '#F8D5E1', 200: '#F0A9C2', 300: '#E27A9F', 400: '#D45685',
-  500: '#C93A6E', 600: '#B4235A', 700: '#941B4A', 800: '#74163B', 900: '#4F0F28',
+// Palette KodaResto : vert forêt (fraîcheur), rouge piment (appétit), jaune mangue (mise en avant)
+const piment = {
+  50: '#FDEEEA', 100: '#FAD6CD', 200: '#F4AC9B', 300: '#EC7F66', 400: '#E35A3D',
+  500: '#D8432A', 600: '#C2361E', 700: '#9E2B17', 800: '#7A2214', 900: '#561810',
 };
 
 const config: Config = {
@@ -11,18 +12,19 @@ const config: Config = {
     extend: {
       colors: {
         ink: {
-          50: '#F3F5F9', 100: '#E4E8F0', 200: '#C9D0DE', 300: '#9AA6BD', 400: '#6B7A96',
-          500: '#4A5875', 600: '#34415C', 700: '#263250', 800: '#1B2642', 900: '#14213D', 950: '#0C1529',
+          50: '#F2F5F3', 100: '#E2E9E5', 200: '#C6D3CC', 300: '#97AA9F', 400: '#687C71',
+          500: '#4C5E54', 600: '#36473E', 700: '#253930', 800: '#173B2D', 900: '#0F2E22', 950: '#08201A',
         },
-        bissap,
-        brand: bissap,
-        canvas: '#F5F6F8',
-        ok: { 50: '#E8F5EF', 600: '#127A5B', 700: '#0E6049' },
-        warn: { 50: '#FDF5E6', 600: '#B7791F', 700: '#8F5E17' },
+        piment,
+        brand: piment,
+        mangue: { 50: '#FFF8E1', 100: '#FFEDB3', 200: '#FFE08A', 300: '#FFD45C', 400: '#FBC02D', 500: '#F5B400', 600: '#D99A00', 700: '#A87700' },
+        canvas: '#F6F7F4',
+        ok: { 50: '#E7F5EC', 600: '#1E8A4C', 700: '#176E3C' },
+        warn: { 50: '#FEF3E7', 600: '#C2620C', 700: '#9A4D0A' },
       },
       fontFamily: {
         sans: ['var(--font-plex)', 'system-ui', 'sans-serif'],
-        condensed: ['var(--font-plex-cond)', 'var(--font-plex)', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-plex)', 'sans-serif'],
       },
     },
   },

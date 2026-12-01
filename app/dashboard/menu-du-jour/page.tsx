@@ -119,10 +119,10 @@ export default function MenuDuJour() {
                   {items.map((it) => {
                     const s = sel[it.id];
                     return (
-                      <tr key={it.id} className={s?.checked ? 'bg-bissap-50/40' : ''}>
+                      <tr key={it.id} className={s?.checked ? 'bg-piment-50/40' : ''}>
                         <td>
                           <label className="flex cursor-pointer items-center gap-3">
-                            <input type="checkbox" className="h-4 w-4 accent-bissap-600" checked={!!s?.checked} onChange={(e) => set(it.id, { checked: e.target.checked })} />
+                            <input type="checkbox" className="h-4 w-4 accent-piment-600" checked={!!s?.checked} onChange={(e) => set(it.id, { checked: e.target.checked })} />
                             <span><span className="font-medium">{it.name}</span><span className="num block text-xs text-ink-400">Carte : {fcfa(it.price)}</span></span>
                           </label>
                         </td>

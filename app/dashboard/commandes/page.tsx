@@ -75,7 +75,7 @@ export default function Commandes() {
     const waitMin = Math.round((Date.now() - new Date(o.created_at).getTime()) / 60000);
     const needsDriver = o.order_type === 'delivery' && o.status === 'prete' && !o.driver_id;
     return (
-      <article key={o.id} className={`rounded-lg border bg-white ${o.status === 'nouvelle' ? 'border-bissap-200' : 'border-ink-100'} ${fresh.has(o.id) ? 'arrive' : ''}`}>
+      <article key={o.id} className={`rounded-lg border bg-white ${o.status === 'nouvelle' ? 'border-piment-200' : 'border-ink-100'} ${fresh.has(o.id) ? 'arrive' : ''}`}>
         <header className="flex items-start justify-between gap-2 px-4 pt-4">
           <div className="min-w-0">
             <p className="num font-semibold">n° {o.order_number}</p>

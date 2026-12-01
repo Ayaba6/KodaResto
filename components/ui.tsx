@@ -6,8 +6,8 @@ export function Logo({ dark = false, href = '/' }: { dark?: boolean; href?: stri
   return (
     <Link href={href} className="inline-flex items-center gap-2.5" aria-label="KodaResto, accueil">
       <LogoMark className={`h-8 w-8 shrink-0 rounded-[7px] ${dark ? 'ring-1 ring-white/20' : ''}`} />
-      <span className={`text-[17px] font-semibold tracking-tight ${dark ? 'text-white' : 'text-ink-900'}`}>
-        Koda<span className={dark ? 'text-ink-300' : 'text-ink-400'}>Resto</span>
+      <span className={`font-display text-[19px] font-extrabold tracking-tight ${dark ? 'text-white' : 'text-ink-900'}`}>
+        Koda<span className={dark ? 'text-mangue-400' : 'text-piment-600'}>Resto</span>
       </span>
     </Link>
   );

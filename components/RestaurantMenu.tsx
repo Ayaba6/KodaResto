@@ -111,7 +111,7 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
     const q = cart[it.id] ?? 0;
     if (q === 0) {
       return (
-        <button onClick={() => add(it, 1)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-800 hover:border-bissap-600 hover:text-bissap-700" aria-label={`Ajouter ${it.name}`}>
+        <button onClick={() => add(it, 1)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-800 hover:border-piment-600 hover:text-piment-700" aria-label={`Ajouter ${it.name}`}>
           <Plus className="h-4 w-4" />
         </button>
       );
@@ -197,12 +197,12 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
         )}
 
         {dailyMenu && daily.length > 0 && (
-          <section id="menu-du-jour" className="mb-8 scroll-mt-32 overflow-hidden rounded-lg border border-bissap-200 bg-white">
-            <div className="flex items-start gap-3 border-b border-bissap-100 bg-bissap-50 px-5 py-4">
-              <UtensilsCrossed className="mt-0.5 h-5 w-5 text-bissap-600" />
+          <section id="menu-du-jour" className="mb-8 scroll-mt-32 overflow-hidden rounded-xl border-2 border-mangue-400 bg-white">
+            <div className="flex items-start gap-3 bg-mangue-400 px-5 py-4">
+              <UtensilsCrossed className="mt-0.5 h-5 w-5 text-ink-900" />
               <div>
-                <h2 className="font-semibold text-bissap-800">{dailyMenu.title || 'Menu du jour'}</h2>
-                {dailyMenu.note && <p className="text-sm text-bissap-700">{dailyMenu.note}</p>}
+                <h2 className="text-lg font-bold text-ink-900">{dailyMenu.title || 'Menu du jour'}</h2>
+                {dailyMenu.note && <p className="text-sm text-ink-800">{dailyMenu.note}</p>}
               </div>
             </div>
             <div className="divide-y divide-ink-100 px-5">{daily.map((it) => <div key={it.id}>{itemRow(it)}</div>)}</div>
@@ -272,7 +272,7 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
                       </div>
                     ) : (
                       <div className="flex items-start gap-3">
-                        <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-bissap-600" />
+                        <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-piment-600" />
                         <div className="flex-1 text-sm">
                           <p className="font-medium">Partagez votre position</p>
                           <p className="text-ink-500">Le livreur arrive directement chez vous, sans chercher.</p>

@@ -49,7 +49,7 @@ export default function EspaceLivreur({ params }: { params: { token: string } })
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="bg-ink-900 px-4 pb-6 pt-4 text-white">
+      <header className="pagne bg-ink-900 px-4 pb-6 pt-4 text-white">
         <div className="mx-auto max-w-lg">
           <div className="flex items-center justify-between gap-3"><Logo dark /><InstallButton className="btn btn-sm bg-white/10 text-white hover:bg-white/20" label="Installer" /></div>
           <p className="mt-5 text-sm text-ink-300">{data.restaurant.name}</p>

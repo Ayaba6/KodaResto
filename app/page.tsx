@@ -59,10 +59,10 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
     <>
       <SiteHeader />
 
-      <section className="bg-ink-900 text-white">
+      <section className="pagne relative bg-ink-900 text-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:py-20">
           <div className="flex flex-col justify-center">
-            <h1 className="font-condensed text-5xl font-bold leading-[0.95] text-white sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-[2.75rem] font-extrabold leading-[1.02] text-white sm:text-6xl lg:text-[4.25rem]">
               Qu’est-ce qu’on mange aujourd’hui&nbsp;?
             </h1>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-200">
@@ -85,22 +85,22 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
             </form>
           </div>
 
-          <aside className="rounded-xl border border-white/10 bg-ink-800/60 p-5 sm:p-6" aria-label="Plats du jour">
+          <aside className="rounded-2xl border border-white/10 bg-ink-950/50 p-5 shadow-2xl shadow-ink-950/40 backdrop-blur sm:p-6" aria-label="Plats du jour">
             <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-4">
-              <h2 className="text-lg font-semibold text-white">Au menu aujourd’hui</h2>
+              <h2 className="flex items-center gap-2 text-xl font-bold text-white"><span className="h-2.5 w-2.5 rounded-full bg-mangue-500" aria-hidden />Au menu aujourd’hui</h2>
               <p className="text-sm capitalize text-ink-300">{dateLabel}</p>
             </div>
             {dishes.length > 0 ? (
               <ul className="divide-y divide-white/10">
                 {dishes.map((d, i) => (
                   <li key={i}>
-                    <Link href={`/r/${d.slug}`} className="flex items-baseline gap-3 py-3 hover:text-bissap-200">
+                    <Link href={`/r/${d.slug}`} className="flex items-baseline gap-3 py-3 group">
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-white">{d.name}</span>
+                        <span className="block truncate font-medium text-white group-hover:text-mangue-300">{d.name}</span>
                         <span className="block truncate text-sm text-ink-300">{d.resto}</span>
                       </span>
                       <span className="flex-1 translate-y-[-4px] border-b border-dotted border-white/20" aria-hidden />
-                      <span className="num shrink-0 font-semibold text-white">{fcfa(d.price)}</span>
+                      <span className="num shrink-0 font-semibold text-mangue-300">{fcfa(d.price)}</span>
                     </Link>
                   </li>
                 ))}
@@ -113,6 +113,7 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
             )}
           </aside>
         </div>
+        <div className="pagne-band absolute inset-x-0 bottom-0 h-1" aria-hidden />
       </section>
 
       <main id="restaurants" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-12 sm:px-6">
@@ -129,7 +130,7 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
               {cuisines.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
             <label className="inline-flex h-9 items-center gap-2 rounded-md border border-ink-200 bg-white px-3 text-sm">
-              <input type="checkbox" name="mdj" value="1" defaultChecked={onlyMdj} className="accent-bissap-600" />
+              <input type="checkbox" name="mdj" value="1" defaultChecked={onlyMdj} className="accent-piment-600" />
               Menu du jour publié
             </label>
             <button className="btn-outline btn-sm h-9">Appliquer</button>
@@ -162,7 +163,7 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
               <li key={s.t} className="flex gap-4">
                 <span className="num flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink-200 text-sm font-semibold text-ink-700">{i + 1}</span>
                 <div>
-                  <p className="flex items-center gap-2 font-semibold"><s.icon className="h-4 w-4 text-bissap-600" />{s.t}</p>
+                  <p className="flex items-center gap-2 font-semibold"><s.icon className="h-4 w-4 text-piment-600" />{s.t}</p>
                   <p className="mt-1 text-sm leading-relaxed text-ink-500">{s.d}</p>
                 </div>
               </li>
@@ -171,11 +172,11 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
         </div>
       </section>
 
-      <section className="bg-canvas">
+      <section className="bg-mangue-400">
         <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl">
             <h2 className="text-2xl font-semibold">Vous tenez un restaurant&nbsp;?</h2>
-            <p className="mt-2 text-ink-500">Publiez votre menu du jour, recevez les commandes en direct et suivez vos livreurs depuis un seul écran.</p>
+            <p className="mt-2 text-ink-800">Publiez votre menu du jour, recevez les commandes en direct et suivez vos livreurs depuis un seul écran.</p>
           </div>
           <Link href="/inscription" className="btn-dark btn-lg"><Store className="h-4 w-4" />Ajouter mon restaurant</Link>
         </div>

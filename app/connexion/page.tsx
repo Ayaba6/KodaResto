@@ -48,7 +48,7 @@ function ConnexionForm() {
       </div>
       {error && <p className="flex items-center gap-2 text-sm text-red-700"><AlertCircle className="h-4 w-4" />{error}</p>}
       <button disabled={loading} className="btn-primary btn-lg w-full">{loading ? <><Loader2 className="h-4 w-4 animate-spin" />Connexion</> : 'Se connecter'}</button>
-      <p className="text-sm text-ink-500">Pas encore d’accès ? <Link href="/inscription" className="font-medium text-bissap-700 hover:underline">Contactez Kodalink</Link></p>
+      <p className="text-sm text-ink-500">Pas encore d’accès ? <Link href="/inscription" className="font-medium text-piment-700 hover:underline">Contactez Kodalink</Link></p>
     </form>
   );
 }
@@ -56,10 +56,11 @@ function ConnexionForm() {
 export default function Connexion() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-ink-900 p-10 text-white lg:flex">
+      <div className="pagne relative hidden flex-col justify-between bg-ink-900 p-10 text-white lg:flex">
+        <div className="pagne-band absolute inset-x-0 top-0 h-1" aria-hidden />
         <Logo dark />
         <div>
-          <p className="font-condensed text-5xl font-bold leading-[0.95]">Le service commence ici.</p>
+          <p className="font-display text-5xl font-bold leading-[0.95]">Le service commence ici.</p>
           <p className="mt-4 max-w-md text-ink-300">Menu du jour, commandes en direct, livreurs : tout votre restaurant sur un écran.</p>
         </div>
         <p className="text-sm text-ink-400">Propulsé par Kodalink</p>

@@ -17,6 +17,7 @@ export default function AdminNav() {
   const link = (active: boolean) => `inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors ${active ? 'bg-white/10 text-white' : 'text-ink-300 hover:text-white'}`;
   return (
     <header className="bg-ink-900">
+      <div className="pagne-band h-1" aria-hidden />
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
           <Logo dark href="/admin" />

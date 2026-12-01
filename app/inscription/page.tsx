@@ -21,12 +21,12 @@ export default function Inscription() {
       <SiteHeader />
       <main className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_400px]">
         <div>
-          <h1 className="font-condensed text-5xl font-bold leading-[0.95] sm:text-6xl">Votre restaurant sur KodaResto</h1>
+          <h1 className="font-display text-5xl font-bold leading-[0.95] sm:text-6xl">Votre restaurant sur KodaResto</h1>
           <p className="mt-5 max-w-xl text-lg text-ink-500">L’équipe Kodalink crée votre espace, vous envoie vos identifiants et vous accompagne pour la mise en route.</p>
           <ul className="mt-10 grid gap-6 sm:grid-cols-2">
             {features.map((f) => (
               <li key={f.t} className="flex gap-3">
-                <f.icon className="mt-0.5 h-5 w-5 shrink-0 text-bissap-600" />
+                <f.icon className="mt-0.5 h-5 w-5 shrink-0 text-piment-600" />
                 <div><p className="font-semibold">{f.t}</p><p className="mt-1 text-sm leading-relaxed text-ink-500">{f.d}</p></div>
               </li>
             ))}
