@@ -8,11 +8,12 @@ import { PageHeader } from '@/components/ui';
 import { errMsg, fcfa, mapsLink, nextStatus, STATUS_COLORS, STATUS_LABELS, waLink } from '@/lib/utils';
 import type { Driver, Order, OrderStatus } from '@/lib/types';
 
-const COLUMNS: { key: string; title: string; statuses: OrderStatus[] }[] = [
-  { key: 'new', title: 'Reçues', statuses: ['nouvelle'] },
-  { key: 'kitchen', title: 'En cuisine', statuses: ['acceptee', 'en_preparation'] },
-  { key: 'ready', title: 'Prêtes', statuses: ['prete'] },
-  { key: 'road', title: 'En livraison', statuses: ['en_livraison'] },
+type Col = { key: string; title: string; statuses: OrderStatus[]; bg: string; dot: string; count: string; edge: string };
+const COLUMNS: Col[] = [
+  { key: 'new', title: 'Reçues', statuses: ['nouvelle'], bg: 'bg-piment-50', dot: 'bg-piment-600', count: 'bg-piment-600 text-white ring-piment-600', edge: 'border-l-piment-600' },
+  { key: 'kitchen', title: 'En cuisine', statuses: ['acceptee', 'en_preparation'], bg: 'bg-mangue-50', dot: 'bg-mangue-500', count: 'bg-mangue-400 text-ink-900 ring-mangue-400', edge: 'border-l-mangue-500' },
+  { key: 'ready', title: 'Prêtes', statuses: ['prete'], bg: 'bg-ok-50', dot: 'bg-ok-600', count: 'bg-ok-600 text-white ring-ok-600', edge: 'border-l-ok-600' },
+  { key: 'road', title: 'En livraison', statuses: ['en_livraison'], bg: 'bg-ink-50', dot: 'bg-ink-900', count: 'bg-ink-900 text-white ring-ink-900', edge: 'border-l-ink-900' },
 ];
 
 const ACTION_LABEL: Partial<Record<OrderStatus, string>> = {
@@ -70,12 +71,13 @@ export default function Commandes() {
   const history = orders.filter((o) => ['livree', 'annulee'].includes(o.status)).reverse();
 
   function card(o: Order) {
+    const col = COLUMNS.find((c) => c.statuses.includes(o.status));
     const next = nextStatus(o.status, o.order_type);
     const time = new Date(o.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     const waitMin = Math.round((Date.now() - new Date(o.created_at).getTime()) / 60000);
     const needsDriver = o.order_type === 'delivery' && o.status === 'prete' && !o.driver_id;
     return (
-      <article key={o.id} className={`rounded-lg border bg-white ${o.status === 'nouvelle' ? 'border-piment-200' : 'border-ink-100'} ${fresh.has(o.id) ? 'arrive' : ''}`}>
+      <article key={o.id} className={`rounded-lg border border-l-4 border-ink-100 bg-white shadow-sm ${col?.edge ?? ''} ${fresh.has(o.id) ? 'arrive' : ''}`}>
         <header className="flex items-start justify-between gap-2 px-4 pt-4">
           <div className="min-w-0">
             <p className="num font-semibold">n° {o.order_number}</p>
@@ -144,9 +146,10 @@ export default function Commandes() {
           {COLUMNS.map((col) => {
             const list = active.filter((o) => col.statuses.includes(o.status) && (col.key !== 'road' || o.order_type === 'delivery'));
             return (
-              <section key={col.key} className="flex flex-col rounded-lg bg-ink-50/70 p-2" aria-label={col.title}>
-                <h2 className="flex items-center justify-between px-2 py-2 text-sm font-semibold text-ink-700">
-                  {col.title}<span className="num rounded-full bg-white px-2 text-xs text-ink-500 ring-1 ring-ink-100">{list.length}</span>
+              <section key={col.key} className={`flex flex-col rounded-xl p-2 ${col.bg}`} aria-label={col.title}>
+                <h2 className="flex items-center justify-between px-2 py-2 text-sm font-semibold text-ink-800">
+                  <span className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${col.dot}`} aria-hidden />{col.title}</span>
+                  <span className={`num rounded-full px-2 text-xs font-semibold ring-1 ${col.count}`}>{list.length}</span>
                 </h2>
                 <div className="space-y-2">
                   {list.length === 0 ? <p className="px-2 py-6 text-center text-xs text-ink-400">Rien pour l’instant</p> : list.map(card)}

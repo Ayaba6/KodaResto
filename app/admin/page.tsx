@@ -44,25 +44,27 @@ export default async function Admin({ searchParams }: { searchParams: { q?: stri
         actions={<Link href="/admin/nouveau" className="btn-primary"><Plus className="h-4 w-4" />Créer un restaurant</Link>} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard icon={Store} label="Restaurants" value={String(all.length)} hint={`${activeCount} actif${activeCount > 1 ? 's' : ''}`} />
-        <StatCard icon={Receipt} label="Commandes sur 30 jours" value={String(totals.n)} />
-        <StatCard icon={Wallet} label="Volume sur 30 jours" value={fcfa(totals.ca)} />
-        <StatCard icon={TrendingUp} label="Moyenne par restaurant actif" value={String(activeCount ? Math.round(totals.n / activeCount) : 0)} hint="commandes sur 30 jours" />
+        <StatCard tone="forest" icon={Store} label="Restaurants" value={String(all.length)} hint={`${activeCount} actif${activeCount > 1 ? 's' : ''}`} />
+        <StatCard tone="piment" icon={Receipt} label="Commandes sur 30 jours" value={String(totals.n)} />
+        <StatCard tone="solid" icon={Wallet} label="Volume sur 30 jours" value={fcfa(totals.ca)} />
+        <StatCard tone="mangue" icon={TrendingUp} label="Moyenne par restaurant actif" value={String(activeCount ? Math.round(totals.n / activeCount) : 0)} hint="commandes sur 30 jours" />
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <nav className="inline-flex rounded-md border border-ink-200 bg-white p-0.5" aria-label="Filtrer par statut">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <nav className="no-scrollbar -mx-4 flex overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="Filtrer par statut">
+          <div className="inline-flex shrink-0 rounded-md border border-ink-200 bg-white p-0.5">
           {tabs.map((t) => (
             <Link key={t.v} href={`/admin?statut=${t.v}${q ? `&q=${encodeURIComponent(q)}` : ''}`}
-              className={`rounded px-3 py-1.5 text-sm ${statut === t.v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'}`}>
+              className={`whitespace-nowrap rounded px-3 py-1.5 text-sm ${statut === t.v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'}`}>
               {t.label} <span className="num opacity-70">{t.n}</span>
             </Link>
           ))}
+          </div>
         </nav>
         <form className="relative">
           <input type="hidden" name="statut" value={statut} />
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-          <input name="q" defaultValue={q} placeholder="Nom, ville, téléphone" className="input h-9 w-64 py-1 pl-9" aria-label="Rechercher" />
+          <input name="q" defaultValue={q} placeholder="Nom, ville, téléphone" className="input h-10 w-full py-1 pl-9 sm:h-9 sm:w-64" aria-label="Rechercher" />
         </form>
       </div>
 
@@ -74,7 +76,32 @@ export default async function Admin({ searchParams }: { searchParams: { q?: stri
           <Link href="/admin/nouveau" className="btn-primary mt-4"><Plus className="h-4 w-4" />Créer un restaurant</Link>
         </div>
       ) : (
-        <div className="card mt-4 overflow-x-auto">
+        <>
+        {/* Mobile : cartes */}
+        <ul className="mt-4 space-y-3 md:hidden">
+          {restaurants.map((r) => (
+            <li key={r.id}>
+              <Link href={`/admin/r/${r.id}`} className={`card flex items-center gap-3 border-l-4 p-4 active:bg-ink-50 ${r.status === 'active' ? 'border-l-ok-600' : r.status === 'pending' ? 'border-l-mangue-500' : 'border-l-red-600'}`}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-ink-900 font-display text-lg font-extrabold text-mangue-400">
+                  {r.logo_url ? <img src={r.logo_url} alt="" className="h-full w-full object-cover" /> : r.name[0]}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-medium">{r.name}</span>
+                    <span className={`${STATUS_BADGE[r.status]} shrink-0`}>{STATUS_LABEL[r.status]}</span>
+                  </span>
+                  <span className="mt-0.5 block truncate text-sm text-ink-500">{r.city} · {PLAN_LABEL[r.plan] ?? r.plan}</span>
+                  <span className="num mt-1 block text-xs text-ink-400">{stats.get(r.id)?.n ?? 0} commandes · {fcfa(stats.get(r.id)?.ca ?? 0)} sur 30 jours</span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-ink-300" />
+              </Link>
+            </li>
+          ))}
+          {restaurants.length === 0 && <li className="card py-10 text-center text-sm text-ink-500">Aucun restaurant ne correspond à ce filtre.</li>}
+        </ul>
+
+        {/* Ordinateur : tableau */}
+        <div className="card mt-4 hidden overflow-x-auto md:block">
           <table className="table-base">
             <thead><tr><th>Restaurant</th><th>Ville</th><th>Téléphone</th><th>Formule</th><th>Statut</th><th className="text-right">Commandes 30 j</th><th className="text-right">Volume 30 j</th><th /></tr></thead>
             <tbody>
@@ -97,6 +124,7 @@ export default async function Admin({ searchParams }: { searchParams: { q?: stri
             </tbody>
           </table>
         </div>
+        </>
       )}
     </>
   );

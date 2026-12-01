@@ -36,10 +36,10 @@ export default async function GererRestaurant({ params }: { params: { id: string
         description={<span className="inline-flex items-center gap-2"><span className={STATUS_BADGE[r.status]}>{STATUS_LABEL[r.status]}</span><span>{r.city}</span></span>}
         actions={<a href={`/r/${r.slug}`} target="_blank" className="btn-outline"><ExternalLink className="h-4 w-4" />Page publique</a>} />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard icon={BookOpen} label="Plats à la carte" value={String(items ?? 0)} />
-        <StatCard icon={Receipt} label="Commandes au total" value={String(valid.length)} />
-        <StatCard icon={Wallet} label="Volume au total" value={fcfa(valid.reduce((s, o) => s + o.total, 0))} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <StatCard tone="mangue" icon={BookOpen} label="Plats à la carte" value={String(items ?? 0)} />
+        <StatCard tone="piment" icon={Receipt} label="Commandes au total" value={String(valid.length)} />
+        <div className="col-span-2 sm:col-span-1"><StatCard tone="solid" icon={Wallet} label="Volume au total" value={fcfa(valid.reduce((s, o) => s + o.total, 0))} /></div>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">

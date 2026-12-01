@@ -25,15 +25,26 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function StatCard({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string }) {
+export type Tone = 'piment' | 'mangue' | 'ok' | 'forest' | 'solid';
+
+const TONES: Record<Tone, { card: string; chip: string; label: string; value: string; hint: string }> = {
+  piment: { card: 'border-piment-100 bg-gradient-to-br from-piment-50 to-white', chip: 'bg-piment-600 text-white', label: 'text-ink-600', value: 'text-ink-900', hint: 'text-ink-500' },
+  mangue: { card: 'border-mangue-200 bg-gradient-to-br from-mangue-50 to-white', chip: 'bg-mangue-400 text-ink-900', label: 'text-ink-600', value: 'text-ink-900', hint: 'text-ink-500' },
+  ok: { card: 'border-ok-600/15 bg-gradient-to-br from-ok-50 to-white', chip: 'bg-ok-600 text-white', label: 'text-ink-600', value: 'text-ink-900', hint: 'text-ink-500' },
+  forest: { card: 'border-ink-100 bg-gradient-to-br from-ink-50 to-white', chip: 'bg-ink-900 text-mangue-400', label: 'text-ink-600', value: 'text-ink-900', hint: 'text-ink-500' },
+  solid: { card: 'pagne border-ink-900 bg-ink-900', chip: 'bg-mangue-400 text-ink-900', label: 'text-ink-200', value: 'text-mangue-300', hint: 'text-ink-300' },
+};
+
+export function StatCard({ icon: Icon, label, value, hint, tone = 'forest' }: { icon: LucideIcon; label: string; value: string; hint?: string; tone?: Tone }) {
+  const t = TONES[tone];
   return (
-    <div className="card p-4 sm:p-5">
+    <div className={`rounded-lg border p-4 sm:p-5 ${t.card}`}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[13px] leading-snug text-ink-500 sm:text-sm">{label}</p>
-        <Icon className="h-4 w-4 shrink-0 text-ink-300" />
+        <p className={`text-[13px] font-medium leading-snug sm:text-sm ${t.label}`}>{label}</p>
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${t.chip}`}><Icon className="h-4 w-4" /></span>
       </div>
-      <p className="num mt-2 break-words text-xl font-semibold tracking-tight sm:text-2xl">{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
+      <p className={`num mt-2 break-words font-display text-2xl font-bold tracking-tight sm:text-[1.75rem] ${t.value}`}>{value}</p>
+      {hint && <p className={`mt-1 text-xs ${t.hint}`}>{hint}</p>}
     </div>
   );
 }

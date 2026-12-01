@@ -8,6 +8,8 @@ import { EmptyState, PageHeader } from '@/components/ui';
 import { errMsg, siteUrl, waLink } from '@/lib/utils';
 import type { Driver } from '@/lib/types';
 
+const AVATAR = ['bg-piment-600 text-white', 'bg-mangue-400 text-ink-900', 'bg-ok-600 text-white', 'bg-ink-900 text-mangue-400'];
+
 export default function Livreurs() {
   const { restaurant } = useRestaurant();
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -45,9 +47,9 @@ export default function Livreurs() {
         <EmptyState icon={Bike} title="Aucun livreur enregistré" text="Ajoutez vos livreurs pour pouvoir leur confier les commandes en livraison." />
       ) : (
         <div className="card divide-y divide-ink-100">
-          {drivers.map((d) => (
+          {drivers.map((d, idx) => (
             <div key={d.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
-              <span className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold ${d.is_active ? 'bg-ink-900 text-white' : 'bg-ink-100 text-ink-400'}`}>
+              <span className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold ${d.is_active ? AVATAR[idx % AVATAR.length] : 'bg-ink-100 text-ink-400'}`}>
                 {d.full_name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">

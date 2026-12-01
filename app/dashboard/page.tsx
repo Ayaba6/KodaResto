@@ -57,10 +57,10 @@ export default function VueEnsemble() {
         actions={<Link href="/dashboard/commandes" className="btn-primary"><Receipt className="h-4 w-4" />Voir les commandes</Link>} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard icon={Receipt} label="Commandes du jour" value={String(valid.length)} />
-        <StatCard icon={Hourglass} label="En cours" value={String(inProgress.length)} />
-        <StatCard icon={TrendingUp} label="Encaissé (livrées)" value={fcfa(delivered.reduce((s, o) => s + o.total, 0))} />
-        <StatCard icon={ShoppingBasket} label="Panier moyen" value={fcfa(avg)} />
+        <StatCard tone="piment" icon={Receipt} label="Commandes du jour" value={String(valid.length)} />
+        <StatCard tone="mangue" icon={Hourglass} label="En cours" value={String(inProgress.length)} />
+        <StatCard tone="solid" icon={TrendingUp} label="Encaissé (livrées)" value={fcfa(delivered.reduce((s, o) => s + o.total, 0))} />
+        <StatCard tone="ok" icon={ShoppingBasket} label="Panier moyen" value={fcfa(avg)} />
       </div>
 
       <div className="mt-6">
@@ -69,8 +69,8 @@ export default function VueEnsemble() {
 
       <div className={`mt-6 grid gap-6 ${ready && todo > 0 ? 'lg:grid-cols-[1fr_360px]' : ''}`}>
         <section className="card">
-          <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4">
-            <h2 className="section-title">Dernières commandes</h2>
+          <div className="flex items-center justify-between rounded-t-lg border-b border-piment-100 bg-piment-50 px-5 py-4">
+            <h2 className="section-title flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-md bg-piment-600 text-white"><Receipt className="h-4 w-4" /></span>Dernières commandes</h2>
             <Link href="/dashboard/commandes" className="btn-ghost btn-sm">Tout voir</Link>
           </div>
           {orders.length === 0 ? (
@@ -96,8 +96,8 @@ export default function VueEnsemble() {
         {/* Disparaît dès que toutes les étapes sont faites */}
         {ready && todo > 0 && (
           <section className="card h-fit">
-            <div className="border-b border-ink-100 px-5 py-4">
-              <h2 className="section-title">Mise en route</h2>
+            <div className="rounded-t-lg border-b border-mangue-200 bg-mangue-50 px-5 py-4">
+              <h2 className="section-title flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-md bg-mangue-400 text-ink-900"><Check className="h-4 w-4" /></span>Mise en route</h2>
               <p className="mt-0.5 text-sm text-ink-500">{todo === 0 ? 'Tout est prêt.' : `${todo} étape${todo > 1 ? 's' : ''} restante${todo > 1 ? 's' : ''}`}</p>
             </div>
             <ul className="divide-y divide-ink-100">
