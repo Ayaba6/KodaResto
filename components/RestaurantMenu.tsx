@@ -214,7 +214,7 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
                 <DishCarousel
                   slides={dailySlides}
                   label="Plats du jour en photo"
-                  className="aspect-[4/3] sm:aspect-[16/9]"
+                  slideWidth="w-[64%] sm:w-[42%]"
                   action={canOrder ? (s) => {
                     const it = items.find((x) => x.id === s.id);
                     if (!it) return null;

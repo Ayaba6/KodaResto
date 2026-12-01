@@ -69,7 +69,7 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
     id: d.id, name: d.name, image: d.image!, price: d.price, oldPrice: d.oldPrice, subtitle: d.resto, href: `/r/${d.slug}#menu-du-jour`,
   }));
   const inCarousel = new Set(slides.map((s) => s.id));
-  const dishes = allDishes.filter((d) => !inCarousel.has(d.id)).slice(0, slides.length ? 3 : 7);
+  const dishes = allDishes.filter((d) => !inCarousel.has(d.id)).slice(0, slides.length ? 4 : 7);
 
   const villes = Array.from(new Set((all ?? []).map((r: { city: string }) => r.city).filter(Boolean))).sort();
   const cuisines = Array.from(new Set((all ?? []).map((r: { cuisine: string | null }) => r.cuisine).filter(Boolean) as string[])).sort();
@@ -80,17 +80,17 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
     <>
       <SiteHeader />
 
-      <section className="pagne relative bg-ink-900 text-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:py-20">
-          <div className="flex flex-col justify-center">
-            <h1 className="font-display text-[2.75rem] font-extrabold leading-[1.02] text-white sm:text-6xl lg:text-[4.25rem]">
+      <section className="pagne relative overflow-hidden bg-ink-900 text-white">
+        <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.02] text-white sm:text-6xl lg:text-[4.25rem]">
               Qu’est-ce qu’on mange aujourd’hui&nbsp;?
             </h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-200">
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-ink-200">
               Les restaurants publient leur menu chaque matin. Choisissez, commandez en livraison ou à emporter, payez à la réception.
             </p>
 
-            <form action="/#restaurants" className="mt-8 rounded-lg bg-white p-2 text-ink-900 shadow-xl shadow-ink-950/30">
+            <form action="/#restaurants" className="mx-auto mt-8 max-w-2xl rounded-xl bg-white p-2 text-left text-ink-900 shadow-xl shadow-ink-950/30">
               <div className="flex flex-col gap-2 sm:flex-row">
                 <label className="relative flex-1">
                   <span className="sr-only">Rechercher</span>
@@ -106,21 +106,28 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
             </form>
           </div>
 
-          <aside className="rounded-2xl border border-white/10 bg-ink-950/50 p-5 shadow-2xl shadow-ink-950/40 backdrop-blur sm:p-6" aria-label="Plats du jour">
-            <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-4">
-              <h2 className="flex items-center gap-2 text-xl font-bold text-white"><span className="h-2.5 w-2.5 rounded-full bg-mangue-500" aria-hidden />Au menu aujourd’hui</h2>
-              <p className="text-sm capitalize text-ink-300">{dateLabel}</p>
-            </div>
-            {slides.length > 0 && (
-              <div className="pt-4">
-                <DishCarousel slides={slides} label="Plats du jour des restaurants" className="aspect-[4/3] sm:aspect-[5/4]" />
-              </div>
-            )}
-            {dishes.length > 0 ? (
-              <ul className={`divide-y divide-white/10 ${slides.length ? 'mt-2' : ''}`}>
+          <div className="mt-14 text-center sm:mt-16">
+            <h2 className="inline-flex items-center gap-2 font-display text-2xl font-bold text-white sm:text-3xl">
+              <span className="h-2.5 w-2.5 rounded-full bg-mangue-500" aria-hidden />Au menu aujourd’hui
+            </h2>
+            <p className="mt-1 text-sm capitalize text-ink-300">{dateLabel}</p>
+          </div>
+        </div>
+
+        {slides.length > 0 && (
+          <div className="mx-auto mt-6 max-w-6xl">
+            <DishCarousel slides={slides} variant="bare" label="Plats du jour des restaurants" slideWidth="w-[66%] sm:w-[38%] lg:w-[27%]" />
+          </div>
+        )}
+
+        <div className="mx-auto max-w-3xl px-4 pb-14 sm:px-6 sm:pb-16">
+          {dishes.length > 0 ? (
+            <div className={slides.length ? 'mt-4' : 'mt-6'}>
+              {slides.length > 0 && <p className="mb-2 text-center text-sm text-ink-300">Aussi au menu</p>}
+              <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-ink-950/40 px-5">
                 {dishes.map((d, i) => (
                   <li key={i}>
-                    <Link href={`/r/${d.slug}`} className="flex items-baseline gap-3 py-3 group">
+                    <Link href={`/r/${d.slug}#menu-du-jour`} className="group flex items-baseline gap-3 py-3">
                       <span className="min-w-0">
                         <span className="block truncate font-medium text-white group-hover:text-mangue-300">{d.name}</span>
                         <span className="block truncate text-sm text-ink-300">{d.resto}</span>
@@ -131,13 +138,13 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
                   </li>
                 ))}
               </ul>
-            ) : slides.length > 0 ? null : (
-              <div className="py-10 text-center">
-                <UtensilsCrossed className="mx-auto h-6 w-6 text-ink-400" />
-                <p className="mt-3 text-sm text-ink-300">Les menus du jour s’affichent ici dès qu’un restaurant les publie.</p>
-              </div>
-            )}
-          </aside>
+            </div>
+          ) : slides.length > 0 ? null : (
+            <div className="mt-6 rounded-xl border border-dashed border-white/15 py-10 text-center">
+              <UtensilsCrossed className="mx-auto h-6 w-6 text-ink-400" />
+              <p className="mt-3 text-sm text-ink-300">Les menus du jour s’affichent ici dès qu’un restaurant les publie.</p>
+            </div>
+          )}
         </div>
         <div className="pagne-band absolute inset-x-0 bottom-0 h-1" aria-hidden />
       </section>
