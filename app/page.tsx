@@ -3,6 +3,7 @@ import { Bike, ClipboardList, Search, SearchX, Store, UtensilsCrossed, Wallet } 
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import RestaurantCard from '@/components/RestaurantCard';
+import DishCarousel, { type DishSlide } from '@/components/DishCarousel';
 import { createClient } from '@/lib/supabase/server';
 import { fcfa, today } from '@/lib/utils';
 import type { Restaurant } from '@/lib/types';
@@ -14,7 +15,7 @@ type BoardMenu = {
   restaurant_id: string;
   title: string | null;
   restaurants: { name: string; slug: string; city: string } | null;
-  daily_menu_items: { special_price: number | null; menu_items: { name: string; price: number } | null }[];
+  daily_menu_items: { special_price: number | null; quantity_available: number | null; menu_items: { id: string; name: string; price: number; image_url: string | null; is_available: boolean } | null }[];
 };
 
 export default async function Accueil({ searchParams }: { searchParams: Search }) {
@@ -33,7 +34,7 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
   const [{ data }, { data: board }, { data: all }] = await Promise.all([
     query,
     supabase.from('daily_menus')
-      .select('restaurant_id, title, restaurants(name, slug, city), daily_menu_items(special_price, menu_items(name, price))')
+      .select('restaurant_id, title, restaurants(name, slug, city), daily_menu_items(special_price, quantity_available, menu_items(id, name, price, image_url, is_available))')
       .eq('menu_date', today()).eq('is_published', true).limit(12),
     supabase.from('restaurants').select('city, cuisine').eq('status', 'active'),
   ]);
@@ -43,12 +44,32 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
   let restaurants = (data ?? []) as Restaurant[];
   if (onlyMdj) restaurants = restaurants.filter((r) => mdjMap.has(r.id));
 
-  const dishes = menus.flatMap((m) => m.daily_menu_items.filter((d) => d.menu_items).map((d) => ({
-    name: d.menu_items!.name,
-    price: d.special_price ?? d.menu_items!.price,
-    resto: m.restaurants?.name ?? '',
-    slug: m.restaurants?.slug ?? '',
-  }))).slice(0, 7);
+  // Plats du jour disponibles, tous restaurants confondus
+  const allDishes = menus.flatMap((m) => m.daily_menu_items
+    .filter((d) => d.menu_items && d.menu_items.is_available && d.quantity_available !== 0)
+    .map((d) => ({
+      id: d.menu_items!.id,
+      name: d.menu_items!.name,
+      image: d.menu_items!.image_url,
+      price: d.special_price ?? d.menu_items!.price,
+      oldPrice: d.special_price != null ? d.menu_items!.price : null,
+      resto: m.restaurants?.name ?? '',
+      slug: m.restaurants?.slug ?? '',
+    })));
+  // Le carrousel montre les plats avec photo, en alternant les restaurants
+  const byResto = new Map<string, typeof allDishes>();
+  allDishes.filter((d) => d.image).forEach((d) => byResto.set(d.slug, [...(byResto.get(d.slug) ?? []), d]));
+  const interleaved: typeof allDishes = [];
+  for (let round = 0; interleaved.length < 10; round++) {
+    const batch = Array.from(byResto.values()).map((l) => l[round]).filter(Boolean);
+    if (!batch.length) break;
+    interleaved.push(...batch);
+  }
+  const slides: DishSlide[] = interleaved.slice(0, 10).map((d) => ({
+    id: d.id, name: d.name, image: d.image!, price: d.price, oldPrice: d.oldPrice, subtitle: d.resto, href: `/r/${d.slug}#menu-du-jour`,
+  }));
+  const inCarousel = new Set(slides.map((s) => s.id));
+  const dishes = allDishes.filter((d) => !inCarousel.has(d.id)).slice(0, slides.length ? 3 : 7);
 
   const villes = Array.from(new Set((all ?? []).map((r: { city: string }) => r.city).filter(Boolean))).sort();
   const cuisines = Array.from(new Set((all ?? []).map((r: { cuisine: string | null }) => r.cuisine).filter(Boolean) as string[])).sort();
@@ -90,8 +111,13 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
               <h2 className="flex items-center gap-2 text-xl font-bold text-white"><span className="h-2.5 w-2.5 rounded-full bg-mangue-500" aria-hidden />Au menu aujourd’hui</h2>
               <p className="text-sm capitalize text-ink-300">{dateLabel}</p>
             </div>
+            {slides.length > 0 && (
+              <div className="pt-4">
+                <DishCarousel slides={slides} label="Plats du jour des restaurants" className="aspect-[4/3] sm:aspect-[5/4]" />
+              </div>
+            )}
             {dishes.length > 0 ? (
-              <ul className="divide-y divide-white/10">
+              <ul className={`divide-y divide-white/10 ${slides.length ? 'mt-2' : ''}`}>
                 {dishes.map((d, i) => (
                   <li key={i}>
                     <Link href={`/r/${d.slug}`} className="flex items-baseline gap-3 py-3 group">
@@ -105,7 +131,7 @@ export default async function Accueil({ searchParams }: { searchParams: Search }
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : slides.length > 0 ? null : (
               <div className="py-10 text-center">
                 <UtensilsCrossed className="mx-auto h-6 w-6 text-ink-400" />
                 <p className="mt-3 text-sm text-ink-300">Les menus du jour s’affichent ici dès qu’un restaurant les publie.</p>

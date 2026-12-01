@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Bike, CheckCircle2, Crosshair, Loader2, MapPin, Minus, Plus, ShoppingBag, UtensilsCrossed, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import DishCarousel, { type DishSlide } from './DishCarousel';
 import { errMsg, fcfa } from '@/lib/utils';
 import type { Category, DailyMenu, DailyMenuItem, MenuItem, Restaurant } from '@/lib/types';
 
@@ -46,6 +47,9 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
   const canOrder = restaurant.is_open && restaurant.status === 'active';
 
   const daily = items.filter((i) => dailyMap.has(i.id) && i.is_available);
+  const dailySlides: DishSlide[] = daily
+    .filter((i) => i.image_url && stockOf(i) !== 0)
+    .map((i) => ({ id: i.id, name: i.name, image: i.image_url!, price: priceOf(i), oldPrice: dailyMap.get(i.id)?.special_price != null ? i.price : null, subtitle: i.description ?? undefined }));
   const groups = categories.map((c) => ({ id: c.id, name: c.name, list: items.filter((i) => i.category_id === c.id) }));
   const loose = items.filter((i) => !i.category_id || !categories.some((c) => c.id === i.category_id));
   if (loose.length) groups.push({ id: 'autres', name: 'Autres', list: loose });
@@ -205,6 +209,22 @@ export default function RestaurantMenu({ restaurant, categories, items, dailyMen
                 {dailyMenu.note && <p className="text-sm text-ink-800">{dailyMenu.note}</p>}
               </div>
             </div>
+            {dailySlides.length > 0 && (
+              <div className="px-3 pt-3 sm:px-4 sm:pt-4">
+                <DishCarousel
+                  slides={dailySlides}
+                  label="Plats du jour en photo"
+                  className="aspect-[4/3] sm:aspect-[16/9]"
+                  action={canOrder ? (s) => {
+                    const it = items.find((x) => x.id === s.id);
+                    if (!it) return null;
+                    return (cart[it.id] ?? 0) > 0
+                      ? <div className="rounded-md ring-2 ring-white/80">{stepper(it)}</div>
+                      : <button type="button" onClick={() => add(it, 1)} className="btn-primary btn-sm h-9 shadow-lg"><Plus className="h-4 w-4" />Ajouter</button>;
+                  } : undefined}
+                />
+              </div>
+            )}
             <div className="divide-y divide-ink-100 px-5">{daily.map((it) => <div key={it.id}>{itemRow(it)}</div>)}</div>
           </section>
         )}
