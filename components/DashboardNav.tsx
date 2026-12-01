@@ -9,7 +9,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from './ui';
 import InstallButton from './InstallButton';
-import { rememberAppHome } from './PwaRegister';
+import { forgetAppHome, rememberAppHome } from './PwaRegister';
 
 const LINKS = [
   { href: '/dashboard', label: 'Vue d’ensemble', short: 'Accueil', icon: LayoutDashboard },
@@ -48,6 +48,7 @@ export default function DashboardNav({ restaurantId, name, slug, isAdmin, isOpen
   }, [restaurantId]);
 
   async function logout() {
+    forgetAppHome();
     await createClient().auth.signOut();
     router.push('/connexion');
     router.refresh();

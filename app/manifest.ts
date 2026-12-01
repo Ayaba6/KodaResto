@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'KodaResto',
     description: 'Les menus du jour des restaurants près de chez vous. Commande, livraison et gestion de restaurant.',
     id: '/',
-    start_url: '/',
+    start_url: '/?source=pwa', // l'appli ouvre l'écran retenu (tableau de bord, admin, livreur)
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',

@@ -7,6 +7,7 @@ import { ExternalLink, LogOut, Menu as MenuIcon, Plus, Store, X } from 'lucide-r
 import { createClient } from '@/lib/supabase/client';
 import { Logo } from './ui';
 import InstallButton from './InstallButton';
+import { forgetAppHome, rememberAppHome } from './PwaRegister';
 
 export default function AdminNav() {
   const path = usePathname();
@@ -15,6 +16,7 @@ export default function AdminNav() {
   const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => { setMoreOpen(false); }, [path]);
+  useEffect(() => { rememberAppHome('/admin'); }, []);
 
   // Restaurants en attente d'activation (pastille)
   useEffect(() => {
@@ -23,6 +25,7 @@ export default function AdminNav() {
   }, [path]);
 
   async function logout() {
+    forgetAppHome();
     await createClient().auth.signOut();
     router.push('/connexion');
     router.refresh();

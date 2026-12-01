@@ -25,6 +25,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const restaurant = (member as unknown as { restaurants: Restaurant } | null)?.restaurants;
 
   if (!member || !restaurant) {
+    // Super admin sans restaurant : directement vers l'administration
+    // (sans risque de boucle : /admin ne redirige jamais vers /dashboard)
+    if (isAdmin) redirect('/admin');
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-8 p-6">
         <Logo />
