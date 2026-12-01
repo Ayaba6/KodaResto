@@ -123,7 +123,7 @@ export default function MenuDuJour() {
                         <td>
                           <label className="flex cursor-pointer items-center gap-3">
                             <input type="checkbox" className="h-4 w-4 accent-piment-600" checked={!!s?.checked} onChange={(e) => set(it.id, { checked: e.target.checked })} />
-                            <span><span className="font-medium">{it.name}</span><span className="num block text-xs text-ink-400">Carte : {fcfa(it.price)}</span></span>
+                            <span><span className="font-medium">{it.name}</span>{!it.image_url && <span className="badge-warn ml-2 align-middle">Sans photo</span>}<span className="num block text-xs text-ink-400">Carte : {fcfa(it.price)}</span></span>
                           </label>
                         </td>
                         <td><input type="number" min={0} disabled={!s?.checked} className="input num h-9 py-1" placeholder={String(it.price)} value={s?.price ?? ''} onChange={(e) => set(it.id, { price: e.target.value })} aria-label={`Prix du jour ${it.name}`} /></td>

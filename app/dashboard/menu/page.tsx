@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { BookOpen, ImagePlus, Loader2, Pencil, Plus, Tag, Trash2, X } from 'lucide-react';
+import { BookOpen, Camera, ImagePlus, Loader2, Pencil, Plus, Tag, Trash2, X } from 'lucide-react';
+import PhotoTips from '@/components/PhotoTips';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/RestaurantContext';
 import { EmptyState, PageHeader } from '@/components/ui';
@@ -20,6 +21,13 @@ export default function Carte() {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [onlyMissing, setOnlyMissing] = useState(false);
+  const [quick, setQuick] = useState<string | null>(null);
+
+  // Lien « Ajouter les photos manquantes » depuis la vue d'ensemble
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('photos') === 'manquantes') setOnlyMissing(true);
+  }, []);
 
   const load = useCallback(async () => {
     const supabase = createClient();
@@ -65,6 +73,21 @@ export default function Carte() {
     catch (err) { alert(errMsg(err)); }
     setUploading(false);
   }
+  /** Ajout rapide d'une photo directement depuis la liste, sans ouvrir la fiche du plat. */
+  async function quickPhoto(it: MenuItem, e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setQuick(it.id);
+    try {
+      const url = await uploadImage(restaurant.id, file);
+      const { error } = await createClient().from('menu_items').update({ image_url: url }).eq('id', it.id);
+      if (error) throw error;
+      setItems((l) => l.map((x) => (x.id === it.id ? { ...x, image_url: url } : x)));
+    } catch (err) { alert(errMsg(err)); }
+    setQuick(null);
+  }
+
   async function toggle(it: MenuItem) {
     setItems((l) => l.map((x) => (x.id === it.id ? { ...x, is_available: !x.is_available } : x)));
     await createClient().from('menu_items').update({ is_available: !it.is_available }).eq('id', it.id);
@@ -76,8 +99,10 @@ export default function Carte() {
   }
   const edit = (it: MenuItem) => { setForm({ id: it.id, name: it.name, description: it.description ?? '', price: String(it.price), category_id: it.category_id ?? '', image_url: it.image_url ?? '' }); setOpen(true); };
 
-  const groups = [...cats.map((c) => ({ key: c.id, name: c.name, list: items.filter((i) => i.category_id === c.id) })),
-    { key: 'none', name: 'Sans catégorie', list: items.filter((i) => !i.category_id) }].filter((g) => g.list.length);
+  const shown = onlyMissing ? items.filter((i) => !i.image_url) : items;
+  const missing = items.filter((i) => !i.image_url).length;
+  const groups = [...cats.map((c) => ({ key: c.id, name: c.name, list: shown.filter((i) => i.category_id === c.id) })),
+    { key: 'none', name: 'Sans catégorie', list: shown.filter((i) => !i.category_id) }].filter((g) => g.list.length);
 
   return (
     <>
@@ -100,6 +125,27 @@ export default function Carte() {
         </div>
       </section>
 
+      {items.length > 0 && missing > 0 && (
+        <section className="mb-6 space-y-3 rounded-lg border border-mangue-400 bg-mangue-50 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex gap-3">
+              <Camera className="mt-0.5 h-5 w-5 shrink-0 text-mangue-700" />
+              <div>
+                <p className="font-medium">{missing} plat{missing > 1 ? 's' : ''} sans photo</p>
+                <p className="text-sm text-ink-600">Sur votre page, un plat avec photo attire bien plus l’œil. Touchez l’icône appareil photo d’un plat pour en ajouter une.</p>
+              </div>
+            </div>
+            <button onClick={() => setOnlyMissing(!onlyMissing)} className={onlyMissing ? 'btn-dark btn-sm' : 'btn-outline btn-sm'}>
+              {onlyMissing ? 'Afficher tous les plats' : 'Voir seulement ceux sans photo'}
+            </button>
+          </div>
+          <PhotoTips />
+        </section>
+      )}
+      {items.length > 0 && missing === 0 && onlyMissing && (
+        <p className="mb-6 rounded-lg bg-ok-50 px-4 py-3 text-sm text-ok-700">Tous vos plats ont une photo. Bravo !</p>
+      )}
+
       {items.length === 0 ? (
         <EmptyState icon={BookOpen} title="Votre carte est vide" text="Ajoutez vos plats avec leur prix. Vous pourrez ensuite composer le menu du jour."
           action={<button onClick={() => { setForm(EMPTY); setOpen(true); }} className="btn-primary"><Plus className="h-4 w-4" />Ajouter un plat</button>} />
@@ -110,7 +156,13 @@ export default function Carte() {
             {g.list.map((it) => (
               <div key={it.id} className="flex items-center gap-4 px-4 py-3">
                 {it.image_url ? <img src={it.image_url} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
-                  : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-ink-50 text-ink-300"><ImagePlus className="h-4 w-4" /></div>}
+                  : (
+                    <label className="flex h-12 w-12 shrink-0 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-mangue-500 bg-mangue-50 text-mangue-700 hover:bg-mangue-100" title="Ajouter une photo">
+                      {quick === it.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                      <span className="sr-only">Ajouter une photo pour {it.name}</span>
+                      <input type="file" accept="image/*" className="sr-only" disabled={quick === it.id} onChange={(e) => quickPhoto(it, e)} />
+                    </label>
+                  )}
                 <div className="min-w-0 flex-1">
                   <p className={`truncate font-medium ${it.is_available ? '' : 'text-ink-400'}`}>{it.name}</p>
                   {it.description && <p className="truncate text-sm text-ink-500">{it.description}</p>}

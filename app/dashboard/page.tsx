@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Bike, BookOpen, Check, ChevronRight, Hourglass, ImagePlus, Receipt, ShoppingBasket, TrendingUp, UtensilsCrossed } from 'lucide-react';
+import { Bike, BookOpen, Camera, Check, ChevronRight, Hourglass, ImagePlus, Receipt, ShoppingBasket, TrendingUp, UtensilsCrossed } from 'lucide-react';
+import PhotoProgress from '@/components/PhotoProgress';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/RestaurantContext';
 import { PageHeader, StatCard } from '@/components/ui';
@@ -14,6 +15,7 @@ export default function VueEnsemble() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [hasMdj, setHasMdj] = useState(false);
   const [itemsCount, setItemsCount] = useState(0);
+  const [withPhoto, setWithPhoto] = useState(0);
   const [driversCount, setDriversCount] = useState(0);
 
   useEffect(() => {
@@ -22,7 +24,11 @@ export default function VueEnsemble() {
       .then(({ data }) => setOrders((data ?? []) as Order[]));
     supabase.from('daily_menus').select('id').eq('restaurant_id', restaurant.id).eq('menu_date', today()).eq('is_published', true).maybeSingle()
       .then(({ data }) => setHasMdj(!!data));
-    supabase.from('menu_items').select('id', { count: 'exact', head: true }).eq('restaurant_id', restaurant.id).then(({ count }) => setItemsCount(count ?? 0));
+    supabase.from('menu_items').select('id, image_url').eq('restaurant_id', restaurant.id).then(({ data }) => {
+      const list = (data ?? []) as { id: string; image_url: string | null }[];
+      setItemsCount(list.length);
+      setWithPhoto(list.filter((i) => !!i.image_url).length);
+    });
     supabase.from('drivers').select('id', { count: 'exact', head: true }).eq('restaurant_id', restaurant.id).then(({ count }) => setDriversCount(count ?? 0));
   }, [restaurant.id]);
 
@@ -34,7 +40,9 @@ export default function VueEnsemble() {
   const steps = [
     { done: itemsCount > 0, href: '/dashboard/menu', icon: BookOpen, text: 'Ajouter vos plats à la carte' },
     { done: hasMdj, href: '/dashboard/menu-du-jour', icon: UtensilsCrossed, text: 'Publier le menu du jour' },
-    { done: !!restaurant.logo_url, href: '/dashboard/parametres', icon: ImagePlus, text: 'Ajouter logo, adresse et frais de livraison' },
+    { done: !!restaurant.cover_url, href: '/dashboard/parametres#images', icon: Camera, text: 'Ajouter une photo de couverture' },
+    { done: itemsCount > 0 && withPhoto === itemsCount, href: '/dashboard/menu?photos=manquantes', icon: ImagePlus, text: 'Mettre une photo sur chaque plat' },
+    { done: !!restaurant.logo_url && !!restaurant.address, href: '/dashboard/parametres', icon: ImagePlus, text: 'Ajouter logo, adresse et frais de livraison' },
     { done: driversCount > 0, href: '/dashboard/livreurs', icon: Bike, text: 'Enregistrer vos livreurs' },
   ];
   const todo = steps.filter((s) => !s.done).length;
@@ -50,6 +58,10 @@ export default function VueEnsemble() {
         <StatCard icon={Hourglass} label="En cours" value={String(inProgress.length)} />
         <StatCard icon={TrendingUp} label="Encaissé (livrées)" value={fcfa(delivered.reduce((s, o) => s + o.total, 0))} />
         <StatCard icon={ShoppingBasket} label="Panier moyen" value={fcfa(avg)} />
+      </div>
+
+      <div className="mt-6">
+        <PhotoProgress withPhoto={withPhoto} total={itemsCount} hasCover={!!restaurant.cover_url} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">

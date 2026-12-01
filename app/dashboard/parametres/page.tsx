@@ -2,16 +2,17 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ImagePlus, Loader2 } from 'lucide-react';
+import { Camera, ImagePlus, Loader2 } from 'lucide-react';
+import PhotoTips from '@/components/PhotoTips';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/RestaurantContext';
 import { PageHeader } from '@/components/ui';
 import { uploadImage } from '@/lib/upload';
 import { errMsg } from '@/lib/utils';
 
-function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+function Section({ id, title, description, children }: { id?: string; title: string; description: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-6 border-b border-ink-100 py-8 first:pt-0 last:border-0 lg:grid-cols-[260px_1fr]">
+    <section id={id} className="grid scroll-mt-20 gap-6 border-b border-ink-100 py-8 first:pt-0 last:border-0 lg:grid-cols-[260px_1fr]">
       <div><h2 className="section-title">{title}</h2><p className="mt-1 text-sm text-ink-500">{description}</p></div>
       <div className="card-pad">{children}</div>
     </section>
@@ -37,7 +38,15 @@ export default function Parametres() {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(k);
-    try { const url = await uploadImage(restaurant.id, file); setF((p) => ({ ...p, [k]: url })); }
+    try {
+      const url = await uploadImage(restaurant.id, file, k === 'logo_url' ? 512 : 1600);
+      setF((p) => ({ ...p, [k]: url }));
+      // La photo est enregistrée tout de suite, sans attendre le bouton « Enregistrer »
+      const { error } = await createClient().from('restaurants').update({ [k]: url }).eq('id', restaurant.id);
+      if (error) throw error;
+      setMsg({ ok: true, text: k === 'logo_url' ? 'Logo enregistré.' : 'Photo de couverture enregistrée.' });
+      router.refresh();
+    }
     catch (err) { setMsg({ ok: false, text: errMsg(err) }); }
     setUploading(null);
   }
@@ -112,11 +121,18 @@ export default function Parametres() {
         </div>
       </Section>
 
-      <Section title="Images" description="Un logo carré et une photo de couverture horizontale.">
+      <Section id="images" title="Images" description="La photo de couverture est la première chose que voient vos clients, dans l’annuaire comme sur votre page.">
+        {!f.cover_url && (
+          <div className="mb-5 flex gap-3 rounded-md border border-mangue-400 bg-mangue-50 p-4 text-sm">
+            <Camera className="mt-0.5 h-4 w-4 shrink-0 text-mangue-700" />
+            <p className="text-ink-700"><b>Ajoutez une photo de couverture.</b> Sans elle, votre restaurant s’affiche avec un simple fond vert. Votre plat phare, la salle ou la devanture donnent tout de suite envie d’entrer.</p>
+          </div>
+        )}
         <div className="grid gap-6 sm:grid-cols-[auto_1fr]">
           {imageBox('logo_url', 'Logo', false)}
           {imageBox('cover_url', 'Couverture', true)}
         </div>
+        <div className="mt-5"><PhotoTips /></div>
       </Section>
     </form>
   );
