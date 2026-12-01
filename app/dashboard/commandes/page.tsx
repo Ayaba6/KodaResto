@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, Bike, Clock, MapPin, MessageCircle, Navigation, Phone, ShoppingBag, StickyNote, X } from 'lucide-react';
+import { Bell, BellOff, Bike, Clock, MapPin, MessageCircle, Navigation, Phone, Send, ShoppingBag, StickyNote, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/RestaurantContext';
 import { PageHeader } from '@/components/ui';
-import { errMsg, fcfa, mapsLink, nextStatus, STATUS_COLORS, STATUS_LABELS, waLink } from '@/lib/utils';
+import { errMsg, fcfa, mapsLink, nextStatus, siteUrl, STATUS_COLORS, STATUS_LABELS, waLink } from '@/lib/utils';
 import type { Driver, Order, OrderStatus } from '@/lib/types';
 
 type Col = { key: string; title: string; statuses: OrderStatus[]; bg: string; dot: string; count: string; edge: string };
@@ -67,6 +67,39 @@ export default function Commandes() {
     load();
   }
 
+  /** Message WhatsApp pour le livreur : tout ce qu'il lui faut pour la course. */
+  function driverMessage(o: Order, d: Driver) {
+    const plats = (o.order_items ?? []).map((i) => `${i.quantity}× ${i.name}`).join(', ');
+    const details = [
+      `*Commande n° ${o.order_number}*`,
+      `Client : ${o.customer_name}, ${o.customer_phone}`,
+      o.delivery_address && `Adresse : ${o.delivery_address}`,
+      o.delivery_lat != null && `Itinéraire GPS : ${mapsLink(o.delivery_lat, o.delivery_lng)}`,
+      plats && `Plats : ${plats}`,
+      o.note && `Note : ${o.note}`,
+      o.payment_status === 'paye' ? 'Paiement : déjà réglé' : `*À encaisser : ${fcfa(o.total)}*`,
+    ].filter(Boolean);
+    return [
+      `Bonjour ${d.full_name}, nouvelle livraison pour ${restaurant.name}.`,
+      '',
+      ...details,
+      '',
+      `Ton espace livreur (pour valider la livraison) : ${siteUrl()}/livreur/${d.access_token}`,
+    ].join('\n');
+  }
+
+  /** Ouvre WhatsApp avec le message pré-rempli pour le livreur choisi. */
+  function notifyDriver(o: Order, d: Driver) {
+    window.open(waLink(d.phone, driverMessage(o, d)), '_blank', 'noopener');
+  }
+
+  /** Choix du livreur : on enregistre, et WhatsApp s'ouvre aussitôt avec le message pour lui. */
+  function assignDriver(o: Order, driverId: string) {
+    const d = drivers.find((x) => x.id === driverId);
+    if (d) notifyDriver(o, d); // ouvert tout de suite : le navigateur l'autorise car c'est un geste de l'utilisateur
+    patch(o, { driver_id: driverId || null });
+  }
+
   const active = orders.filter((o) => !['livree', 'annulee'].includes(o.status));
   const history = orders.filter((o) => ['livree', 'annulee'].includes(o.status)).reverse();
 
@@ -101,10 +134,20 @@ export default function Commandes() {
             </div>
           )}
           {o.order_type === 'delivery' && ['acceptee', 'en_preparation', 'prete', 'en_livraison'].includes(o.status) && (
-            <select aria-label="Livreur" className={`input h-9 py-1 ${needsDriver ? 'border-warn-600' : ''}`} value={o.driver_id ?? ''} onChange={(e) => patch(o, { driver_id: e.target.value || null })}>
-              <option value="">{drivers.length ? 'Choisir un livreur' : 'Aucun livreur enregistré'}</option>
-              {drivers.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}
-            </select>
+            <div className="space-y-1.5">
+              <select aria-label="Livreur" className={`input h-9 py-1 ${needsDriver ? 'border-warn-600' : ''}`} value={o.driver_id ?? ''} onChange={(e) => assignDriver(o, e.target.value)}>
+                <option value="">{drivers.length ? 'Choisir un livreur (WhatsApp)' : 'Aucun livreur enregistré'}</option>
+                {drivers.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}
+              </select>
+              {(() => {
+                const d = drivers.find((x) => x.id === o.driver_id);
+                return d ? (
+                  <button type="button" onClick={() => notifyDriver(o, d)} className="btn btn-sm h-8 w-full bg-[#25D366] text-white hover:bg-[#1ebe5a]">
+                    <Send className="h-3.5 w-3.5" />Envoyer la course à {d.full_name.split(' ')[0]} sur WhatsApp
+                  </button>
+                ) : null;
+              })()}
+            </div>
           )}
         </div>
         <div className="flex items-center justify-between border-t border-ink-100 px-4 py-2.5">
